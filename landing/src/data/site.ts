@@ -43,6 +43,8 @@ export const SITE = {
   priceDisplay: '$6.99',
   trialDays: 90,
   copyrightYear: 2026,
+  copyrightHolder: 'AIToBox.com',
+  copyrightUrl: 'https://aitobox.com/',
   heroImage: 'hero-cinema-player.png',
 } as const;
 

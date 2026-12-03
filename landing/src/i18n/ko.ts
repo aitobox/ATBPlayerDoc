@@ -210,7 +210,7 @@ export const ko: LandingCopy = {
     guideCta: '사용자 가이드 읽기',
   },
   footer: {
-    copyright: '© 2026 ATBPlayer. All rights reserved.',
+    copyright: '© 2026 AIToBox.com All rights reserved.',
     privacyPolicy: '개인정보 처리방침',
     communityForum: '커뮤니티 포럼',
     contact: '문의하기',

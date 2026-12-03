@@ -205,7 +205,7 @@ export const zhTw: LandingCopy = {
     guideCta: '閱讀使用指南',
   },
   footer: {
-    copyright: '© 2026 ATBPlayer. 保留所有權利。',
+    copyright: '© 2026 AIToBox.com 保留所有權利。',
     privacyPolicy: '隱私權政策',
     communityForum: '社群論壇',
     contact: '聯絡我們',

@@ -73,6 +73,8 @@ assert.equal(SITE.contactEmail, 'aitobox@outlook.com');
 assert.equal(SITE.forumUrl, 'https://www.reddit.com/r/AIToBox/');
 assert.equal(SITE.priceDisplay, '$6.99');
 assert.equal(SITE.trialDays, 90);
+assert.equal(SITE.copyrightHolder, 'AIToBox.com');
+assert.equal(SITE.copyrightUrl, 'https://aitobox.com/');
 
 // 3. Validate all 10 screenshots exist on disk
 assert.equal(ALL_SCREENSHOTS.length, 10, 'Expected all 10 ATBPlayer screenshots referenced');
@@ -97,6 +99,12 @@ for (const lang of LOCALE_CODES) {
       assert.ok(copySection.tabs[tab.id], `Missing tab '${tab.id}' in section '${section.id}' for '${lang}'`);
     }
   }
+
+  // Verify copyright references AIToBox.com
+  assert.ok(
+    dict.footer.copyright.includes(SITE.copyrightHolder),
+    `Footer copyright missing '${SITE.copyrightHolder}' in '${lang}': "${dict.footer.copyright}"`
+  );
 
   // Verify all strings are non-empty and clean of forbidden terms
   const leaves = collectLeafStrings(dict);

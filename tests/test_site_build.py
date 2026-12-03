@@ -179,8 +179,22 @@ def _assert_landing_page_html(lang: str):
     assert f"/guide/{lang}/privacy_policy/" in all_hrefs
     assert "https://www.reddit.com/r/AIToBox/" in all_hrefs
     assert "mailto:aitobox@outlook.com" in all_hrefs
+    assert "https://aitobox.com/" in all_hrefs
     for alt_lang in ALL_LANGS:
         assert f"/{alt_lang}/" in all_hrefs, f"{html_file} missing lang switcher link /{alt_lang}/"
+
+    # Footer copyright links AIToBox.com to https://aitobox.com/
+    footer = soup.find("footer")
+    assert footer is not None
+    copyright_p = footer.find("p")
+    assert copyright_p is not None
+    assert "© 2026 AIToBox.com" in copyright_p.get_text()
+    assert "ATBPlayer" not in copyright_p.get_text()
+    aitobox_link = copyright_p.find("a", href="https://aitobox.com/")
+    assert aitobox_link is not None
+    assert aitobox_link.get_text(strip=True) == "AIToBox.com"
+    assert aitobox_link.get("target") == "_blank"
+    assert set(aitobox_link.get("rel", [])) >= {"noopener", "noreferrer"}
 
     # Pricing ($6.99) present
     assert "$6.99" in content

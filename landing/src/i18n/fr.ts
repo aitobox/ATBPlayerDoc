@@ -211,7 +211,7 @@ export const fr: LandingCopy = {
     guideCta: 'Lire le guide utilisateur',
   },
   footer: {
-    copyright: '© 2026 ATBPlayer. Tous droits réservés.',
+    copyright: '© 2026 AIToBox.com Tous droits réservés.',
     privacyPolicy: 'Politique de confidentialité',
     communityForum: 'Forum communautaire',
     contact: 'Contact',

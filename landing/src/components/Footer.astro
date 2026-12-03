@@ -9,11 +9,30 @@ interface Props {
 
 const { lang, copy } = Astro.props;
 const privacyUrl = `/guide/${lang}/privacy_policy/`;
+const holderIndex = copy.copyright.indexOf(SITE.copyrightHolder);
+const hasHolder = holderIndex !== -1;
+const copyrightBefore = hasHolder ? copy.copyright.slice(0, holderIndex) : copy.copyright;
+const copyrightAfter = hasHolder
+  ? copy.copyright.slice(holderIndex + SITE.copyrightHolder.length)
+  : '';
 ---
 
 <footer class="border-t border-white/10 bg-slate-950 py-10 text-center text-sm text-slate-400">
   <div class="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-6 sm:flex-row">
-    <p class="m-0 text-sm text-slate-400">{copy.copyright}</p>
+    <p class="m-0 text-sm text-slate-400">
+      {
+        hasHolder ? (
+          <>{copyrightBefore}<a
+            href={SITE.copyrightUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-slate-300 no-underline transition hover:text-white hover:underline"
+          >{SITE.copyrightHolder}</a>{copyrightAfter}</>
+        ) : (
+          copy.copyright
+        )
+      }
+    </p>
     <div class="flex flex-wrap items-center justify-center gap-5">
       <a href={privacyUrl} class="text-slate-300 no-underline transition hover:text-white hover:underline">
         {copy.privacyPolicy}

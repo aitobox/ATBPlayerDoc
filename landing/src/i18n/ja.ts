@@ -210,7 +210,7 @@ export const ja: LandingCopy = {
     guideCta: 'ユーザーガイドを読む',
   },
   footer: {
-    copyright: '© 2026 ATBPlayer. All rights reserved.',
+    copyright: '© 2026 AIToBox.com All rights reserved.',
     privacyPolicy: 'プライバシーポリシー',
     communityForum: 'コミュニティフォーラム',
     contact: 'お問い合わせ',
