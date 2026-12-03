@@ -156,12 +156,12 @@ def test_language_detector_identical_across_all_11_langs_and_behavior():
           nl_nl: det.matchBrowserLocale('nl-NL'),
           detect_nl_sv: det.detectBrowserLanguage({ languages: ['nl-NL', 'sv-SE'] }),
           detect_zh_tw: det.detectBrowserLanguage({ languages: ['zh-Hant-TW'] }),
-          page_en: det.getCurrentPageLang('/en/01-getting-started/'),
-          page_zh: det.getCurrentPageLang('/zh/01-getting-started/'),
-          page_zh_tw: det.getCurrentPageLang('/zh-tw/01-getting-started/'),
-          page_ja: det.getCurrentPageLang('/ja/01-getting-started/'),
-          page_nl: det.getCurrentPageLang('/nl/01-getting-started/'),
-          replaced: det.replaceLangInPath('/zh-tw/03-ai-subtitles-and-learning/', 'zh-tw', 'ja')
+          page_en: det.getCurrentPageLang('/guide/en/01-getting-started/'),
+          page_zh: det.getCurrentPageLang('/guide/zh/01-getting-started/'),
+          page_zh_tw: det.getCurrentPageLang('/guide/zh-tw/01-getting-started/'),
+          page_ja: det.getCurrentPageLang('/guide/ja/01-getting-started/'),
+          page_nl: det.getCurrentPageLang('/guide/nl/01-getting-started/'),
+          replaced: det.replaceLangInPath('/guide/zh-tw/03-ai-subtitles-and-learning/', 'zh-tw', 'ja')
         }));
         """
     )
@@ -187,7 +187,7 @@ def test_language_detector_identical_across_all_11_langs_and_behavior():
     assert res["page_zh_tw"] == "zh-tw"
     assert res["page_ja"] == "ja"
     assert res["page_nl"] is None
-    assert res["replaced"] == "/ja/03-ai-subtitles-and-learning/"
+    assert res["replaced"] == "/guide/ja/03-ai-subtitles-and-learning/"
 
 
 def test_copyright_override_internal_vs_external_links():
@@ -197,7 +197,7 @@ def test_copyright_override_internal_vs_external_links():
             "copyright": "Copyright © 2026 ATBPlayer",
             "extra": {
                 "footer_links": [
-                    {"text": "Privacy Policy", "url": "/en/privacy_policy/"},
+                    {"text": "Privacy Policy", "url": "/guide/en/privacy_policy/"},
                     {"text": "External", "url": "https://aitobox.com"},
                 ]
             },
@@ -217,26 +217,29 @@ def test_all_11_zensical_configs_mirrored_and_clean():
         cfg = tomllib.loads(cfg_path.read_text(encoding="utf-8"))["project"]
 
         assert cfg["site_name"] == "ATBPlayer"
-        assert cfg["site_url"] == f"https://player.aitobox.com/{lang}/"
+        assert cfg["site_url"] == f"https://player.aitobox.com/guide/{lang}/"
         assert cfg["docs_dir"] == f"docs/{lang}"
-        assert cfg["site_dir"] == f"site/{lang}"
+        assert cfg["site_dir"] == f"site/guide/{lang}"
         assert cfg["copyright"] == "Copyright © 2026 ATBPlayer"
         assert cfg["theme"]["language"] == THEME_LANG_MAP[lang]
         assert "navigation.footer" in cfg["theme"]["features"]
         assert "javascripts/language-detector.js" not in cfg["extra_javascript"]
         assert not cfg.get("repo_url")
         assert not cfg.get("repo_name")
+        assert cfg["extra"]["homepage"] == f"/{lang}/"
         assert cfg["extra"]["app_store_url"] == "https://apps.apple.com/app/id6840287334"
         assert cfg["extra"]["contact_email"] == "aitobox@outlook.com"
         assert cfg["extra"]["forum_url"] == "https://www.reddit.com/r/AIToBox/"
         assert "product_hunt_embed" not in cfg["extra"]
-        assert [fl["url"] for fl in cfg["extra"]["footer_links"]] == [f"/{lang}/privacy_policy/"]
+        assert [fl["url"] for fl in cfg["extra"]["footer_links"]] == [f"/guide/{lang}/privacy_policy/"]
         assert [alt["lang"] for alt in cfg["extra"]["alternate"]] == ALL_LANGS
+        assert [alt["link"] for alt in cfg["extra"]["alternate"]] == [f"/guide/{alt}/" for alt in ALL_LANGS]
         nav_slugs = [list(item.values())[0] for item in cfg["nav"]]
         assert nav_slugs == EXPECTED_SLUGS
 
 
 def test_test_sh_copies_cname_and_creates_nojekyll():
     content = (REPO_ROOT / "test.sh").read_text(encoding="utf-8")
+    assert "npm --prefix landing run build" in content
     assert "cp CNAME site/CNAME" in content
     assert "touch site/.nojekyll" in content

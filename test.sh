@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# test.sh - Local build and preview script for Zensical Documentation
+# test.sh - Local build and preview script for ATBPlayer Landing Page + Zensical Documentation
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -34,7 +34,7 @@ print_usage() {
 ${BOLD}Usage:${NC} ./test.sh [OPTIONS]
 
 ${BOLD}Options:${NC}
-  -b, --build-only        Only compile the static site to site/, do not start preview server
+  -b, --build-only        Only compile landing + docs into site/, do not start preview server
   -p, --port <PORT>       Specify preview server port (default: 8000)
       --no-open           Do not automatically open default web browser
   -s, --serve             Run zensical live dev server (hot reload)
@@ -43,8 +43,8 @@ ${BOLD}Options:${NC}
   -h, --help              Show this help message and exit
 
 ${BOLD}Examples:${NC}
-  ./test.sh               # Compile documentation and start local preview server
-  ./test.sh -b            # Only compile static files to site/
+  ./test.sh               # Build landing page + 11-language docs and start preview server
+  ./test.sh -b            # Build static site into site/ only
   ./test.sh -l            # Check Markdown list blank spacing
   ./test.sh --fix-lists   # Auto-fix Markdown list blank spacing
   ./test.sh -s            # Live edit mode with Zensical hot reload
@@ -107,6 +107,7 @@ done
 if ! command -v zensical &> /dev/null; then
     echo -e "${RED}Error:${NC} 'zensical' command not found."
     echo -e "Please activate your environment or install dependencies:"
+    echo -e "  conda activate ATBCmderDoc"
     echo -e "  pip install -r requirements.txt"
     exit 1
 fi
@@ -115,14 +116,39 @@ fi
 if [ "$SERVE_MODE" = "true" ]; then
     echo -e "${BLUE}==>${NC} ${BOLD}Starting Zensical live development server...${NC}"
     CONFIG_FLAG=""
-    if [ -f "zensical.toml" ]; then
+    if [ -f "zensical.en.toml" ]; then
+        CONFIG_FLAG="-f zensical.en.toml"
+    elif [ -f "zensical.toml" ]; then
         CONFIG_FLAG="-f zensical.toml"
     fi
     zensical serve $CONFIG_FLAG
     exit 0
 fi
 
-# Multi-config or single config build
+# Clean site directory so stale legacy paths never linger
+rm -rf site
+mkdir -p site
+
+# 1. Build Astro multilingual landing page (if landing/ subproject exists)
+if [ -d "landing" ]; then
+    if ! command -v npm &> /dev/null; then
+        echo -e "${RED}Error:${NC} 'npm' command not found. Node.js 22+ is required to build landing/."
+        exit 1
+    fi
+
+    if [ ! -d "landing/node_modules" ]; then
+        echo -e "${BLUE}==>${NC} ${BOLD}Installing landing page dependencies...${NC}"
+        npm --prefix landing ci || npm --prefix landing install
+    fi
+
+    echo -e "${BLUE}==>${NC} ${BOLD}Validating & building Astro landing page...${NC}"
+    npm --prefix landing run test:data
+    npm --prefix landing run build
+
+    cp -R landing/dist/. site/
+fi
+
+# 2. Multi-config Zensical documentation build -> site/guide/<lang>/
 CONFIG_FILES=()
 for f in zensical*.toml; do
     if [ -f "$f" ]; then
@@ -141,12 +167,11 @@ for cfg in "${CONFIG_FILES[@]}"; do
     zensical build -f "$cfg"
 done
 
-# Copy root_index.html to site/index.html if present and site/ exists
+# 3. Copy root_index.html, CNAME, and create .nojekyll for GitHub Pages compatibility
 if [ -f "root_index.html" ] && [ -d "site" ]; then
     cp root_index.html site/index.html
 fi
 
-# Copy CNAME and create .nojekyll for GitHub Pages compatibility
 if [ -d "site" ]; then
     if [ -f "CNAME" ]; then
         cp CNAME site/CNAME
@@ -168,7 +193,7 @@ if [ ! -d "$SITE_DIR" ]; then
 fi
 
 echo -e "\n${BLUE}======================================================${NC}"
-echo -e "${GREEN}${BOLD}  Local Documentation Preview Server Running${NC}"
+echo -e "${GREEN}${BOLD}  Local ATBPlayer Site Preview Server Running${NC}"
 echo -e "${BLUE}======================================================${NC}"
 echo -e "  Local URL: ${CYAN}http://localhost:${PORT}/${NC}"
 echo -e "  Serving:   ${BOLD}${SITE_DIR}/${NC}"

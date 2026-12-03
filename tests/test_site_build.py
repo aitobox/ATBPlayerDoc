@@ -36,8 +36,8 @@ EXPECTED_IMAGES = [
 ]
 
 
-def _page_html_paths(lang: str) -> list[Path]:
-    base = SITE_DIR / lang
+def _guide_page_html_paths(lang: str) -> list[Path]:
+    base = SITE_DIR / "guide" / lang
     paths = [base / "index.html"]
     for md in EXPECTED_MD_FILES:
         if md == "index.md":
@@ -67,13 +67,13 @@ def _resolve_site_target(html_file: Path, raw_ref: str) -> Path | None:
     return candidate
 
 
-def _assert_lang_site_html(lang: str):
-    html_files = _page_html_paths(lang)
-    footer_privacy_href = f"/{lang}/privacy_policy/"
+def _assert_guide_site_html(lang: str):
+    html_files = _guide_page_html_paths(lang)
+    footer_privacy_href = f"/guide/{lang}/privacy_policy/"
     expected_html_lang_prefix = "zh" if lang.startswith("zh") else lang
 
     for html_file in html_files:
-        assert html_file.is_file(), f"Missing built HTML page: {html_file}"
+        assert html_file.is_file(), f"Missing built guide HTML page: {html_file}"
         content = html_file.read_text(encoding="utf-8")
         soup = BeautifulSoup(content, "lxml")
 
@@ -95,16 +95,17 @@ def _assert_lang_site_html(lang: str):
         for forbidden in ["ATBCmder", "cmder.aitobox.com", "cmder@aitobox.com", "github.com/aitobox/ATBPlayerDoc"]:
             assert forbidden not in content, f"Forbidden '{forbidden}' in {html_file}"
 
-        # Header links
+        # Header links (including logo linking back to localized landing page)
         header = soup.find("header")
         assert header is not None
         header_hrefs = [a.get("href", "") for a in header.find_all("a", href=True)]
+        assert f"/{lang}/" in header_hrefs
         assert "https://apps.apple.com/app/id6840287334" in header_hrefs
         assert "mailto:aitobox@outlook.com" in header_hrefs
         assert "https://www.reddit.com/r/AIToBox/" in header_hrefs
         for alt_lang in ALL_LANGS:
-            assert any(h.startswith(f"/{alt_lang}/") for h in header_hrefs), (
-                f"{html_file} missing switcher link for /{alt_lang}/"
+            assert any(h.startswith(f"/guide/{alt_lang}/") for h in header_hrefs), (
+                f"{html_file} missing switcher link for /guide/{alt_lang}/"
             )
 
         # Footer relative privacy link without target="_blank"
@@ -123,6 +124,93 @@ def _assert_lang_site_html(lang: str):
             target = _resolve_site_target(html_file, ref)
             if target is not None:
                 assert target.is_file(), f"Broken {attr}='{ref}' in {html_file} -> {target}"
+
+
+def _assert_landing_page_html(lang: str):
+    html_file = SITE_DIR / lang / "index.html"
+    assert html_file.is_file(), f"Missing built landing page: {html_file}"
+    content = html_file.read_text(encoding="utf-8")
+    soup = BeautifulSoup(content, "lxml")
+
+    expected_html_lang_prefix = "zh" if lang.startswith("zh") else lang
+    html_tag = soup.find("html")
+    assert html_tag is not None
+    assert html_tag.get("lang", "").lower().startswith(expected_html_lang_prefix), (
+        f"{html_file} lang={html_tag.get('lang')}"
+    )
+
+    # Anti-FOUC synchronous script & color-scheme meta in <head>
+    head = soup.find("head")
+    assert head is not None
+    color_scheme_meta = head.find("meta", attrs={"name": "color-scheme"})
+    assert color_scheme_meta is not None
+    assert color_scheme_meta.get("content") == "light dark"
+    head_scripts = head.find_all("script")
+    assert any("localStorage.getItem('theme')" in (s.string or "") for s in head_scripts)
+
+    # Canonical & 11 hreflang alternates + x-default
+    canonical = head.find("link", rel="canonical")
+    assert canonical is not None and canonical.get("href") == f"https://player.aitobox.com/{lang}/"
+    alternates = {
+        link.get("hreflang"): link.get("href")
+        for link in head.find_all("link", rel="alternate")
+        if link.get("hreflang")
+    }
+    assert alternates.get("x-default") == "https://player.aitobox.com/en/"
+    assert len(alternates) == 12, f"Expected 11 locales + x-default in {html_file}, got {alternates}"
+
+    # No forbidden legacy or ATBCmder terms
+    for forbidden in [
+        "ATBCmder",
+        "cmder.aitobox.com",
+        "cmder@aitobox.com",
+        "github.com/aitobox/ATBPlayerDoc",
+        "x86_64",
+        "Intel",
+        "yt-dlp",
+    ]:
+        assert forbidden not in content, f"Forbidden '{forbidden}' in {html_file}"
+
+    # Key links present
+    all_hrefs = [a.get("href", "") for a in soup.find_all("a", href=True)]
+    assert "https://apps.apple.com/app/id6840287334" in all_hrefs
+    assert f"/guide/{lang}/" in all_hrefs
+    assert f"/guide/{lang}/privacy_policy/" in all_hrefs
+    assert "https://www.reddit.com/r/AIToBox/" in all_hrefs
+    assert "mailto:aitobox@outlook.com" in all_hrefs
+    for alt_lang in ALL_LANGS:
+        assert f"/{alt_lang}/" in all_hrefs, f"{html_file} missing lang switcher link /{alt_lang}/"
+
+    # Pricing ($6.99) present
+    assert "$6.99" in content
+
+    # Hero LCP image uses fetchpriority="high" without loading="lazy"
+    hero_img = soup.find("img", src="/images/screenshots/hero-cinema-player.png")
+    assert hero_img is not None, f"Missing hero image in {html_file}"
+    assert hero_img.get("fetchpriority") == "high"
+    assert hero_img.get("loading") is None
+
+    # Native <dialog id="lightbox" closedby="any"> present
+    dialog = soup.find("dialog", id="lightbox")
+    assert dialog is not None
+    assert dialog.get("closedby") == "any"
+
+    # All 10 screenshots referenced across hero + pill tabs exist on disk
+    tab_imgs = {btn.get("data-img") for btn in soup.select(".pill-tab[data-img]")}
+    assert tab_imgs == set(EXPECTED_IMAGES) - {"hero-cinema-player.png"}, (
+        f"Unexpected tab images in {html_file}: {tab_imgs}"
+    )
+    for img_name in EXPECTED_IMAGES:
+        assert (SITE_DIR / "images" / "screenshots" / img_name).is_file()
+
+    # Check every internal <a href> and <img src>
+    for tag, attr in [(a, "href") for a in soup.find_all("a", href=True)] + [
+        (img, "src") for img in soup.find_all("img", src=True)
+    ]:
+        ref = tag.get(attr, "")
+        target = _resolve_site_target(html_file, ref)
+        if target is not None:
+            assert target.is_file(), f"Broken {attr}='{ref}' in {html_file} -> {target}"
 
 
 def test_all_11_languages_source_files_and_images_parity():
@@ -176,15 +264,24 @@ def test_all_11_languages_markdown_lists_md032():
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
-def test_all_11_built_sites_html_links_images_and_switcher_parity():
+def test_all_11_built_landing_pages_and_privacy_redirects():
     for lang in ALL_LANGS:
-        _assert_lang_site_html(lang)
+        _assert_landing_page_html(lang)
+        redirect_file = SITE_DIR / lang / "privacy_policy" / "index.html"
+        assert redirect_file.is_file(), f"Missing legacy privacy redirect: {redirect_file}"
+        redirect_html = redirect_file.read_text(encoding="utf-8")
+        assert f"/guide/{lang}/privacy_policy/" in redirect_html
+
+
+def test_all_11_built_guide_sites_html_links_images_and_switcher_parity():
+    for lang in ALL_LANGS:
+        _assert_guide_site_html(lang)
 
 
 def test_nested_lists_render_with_proper_hierarchy_all_langs():
     for lang in ALL_LANGS:
         ch3 = BeautifulSoup(
-            (SITE_DIR / lang / "03-ai-subtitles-and-learning/index.html").read_text(encoding="utf-8"),
+            (SITE_DIR / "guide" / lang / "03-ai-subtitles-and-learning/index.html").read_text(encoding="utf-8"),
             "lxml",
         )
         word_lookup_ols = [
@@ -196,7 +293,7 @@ def test_nested_lists_render_with_proper_hierarchy_all_langs():
         assert top_lis[0].find("ul") is not None, f"{lang} ch3 item 1 missing nested <ul>"
 
         ch5 = BeautifulSoup(
-            (SITE_DIR / lang / "05-settings-and-backup/index.html").read_text(encoding="utf-8"),
+            (SITE_DIR / "guide" / lang / "05-settings-and-backup/index.html").read_text(encoding="utf-8"),
             "lxml",
         )
         nested_uls = ch5.select("article ul li > ul")
@@ -208,10 +305,10 @@ def test_nested_lists_render_with_proper_hierarchy_all_langs():
 def test_no_atbcmder_in_shipped_js_and_css_all_langs():
     for lang in ALL_LANGS:
         assets = [
-            SITE_DIR / lang / "stylesheets/extra.css",
-            SITE_DIR / lang / "javascripts/ascii-diagram.js",
-            SITE_DIR / lang / "javascripts/katex.js",
-            SITE_DIR / lang / "javascripts/language-detector.js",
+            SITE_DIR / "guide" / lang / "stylesheets/extra.css",
+            SITE_DIR / "guide" / lang / "javascripts/ascii-diagram.js",
+            SITE_DIR / "guide" / lang / "javascripts/katex.js",
+            SITE_DIR / "guide" / lang / "javascripts/language-detector.js",
         ]
         for asset in assets:
             assert asset.is_file(), f"Missing built asset: {asset}"
@@ -241,11 +338,15 @@ def test_github_pages_deploy_workflow():
     assert "workflow_dispatch" in triggers
 
     raw = wf_path.read_text(encoding="utf-8")
+    assert "actions/setup-node" in raw
+    assert "landing/package-lock.json" in raw
+    assert "npm --prefix landing ci" in raw
     assert "actions/configure-pages" in raw
     assert "actions/upload-pages-artifact" in raw
     assert "actions/deploy-pages" in raw
     assert "requirements.txt" in raw
     assert "./test.sh -b" in raw
+    assert "pytest -v" in raw
     assert "path: site" in raw
 
 
@@ -254,6 +355,13 @@ def test_pages_site_artifact_completeness():
     assert (SITE_DIR / "CNAME").is_file(), "Missing site/CNAME"
     assert (SITE_DIR / "CNAME").read_text(encoding="utf-8").strip() == "player.aitobox.com"
     assert (SITE_DIR / ".nojekyll").is_file(), "Missing site/.nojekyll"
+    assert (SITE_DIR / "robots.txt").is_file(), "Missing site/robots.txt"
+    assert (SITE_DIR / "favicon.svg").is_file(), "Missing site/favicon.svg"
+    assert (SITE_DIR / "sitemap-index.xml").is_file(), "Missing site/sitemap-index.xml"
     for lang in ALL_LANGS:
-        assert (SITE_DIR / lang / "index.html").is_file(), f"Missing site/{lang}/index.html"
+        assert (SITE_DIR / lang / "index.html").is_file(), f"Missing landing site/{lang}/index.html"
+        assert (SITE_DIR / lang / "privacy_policy" / "index.html").is_file(), (
+            f"Missing redirect site/{lang}/privacy_policy/index.html"
+        )
+        assert (SITE_DIR / "guide" / lang / "index.html").is_file(), f"Missing guide site/guide/{lang}/index.html"
     assert "ATBPlayer" in (SITE_DIR / "index.html").read_text(encoding="utf-8")

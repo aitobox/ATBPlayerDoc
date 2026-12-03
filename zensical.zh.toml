@@ -1,10 +1,10 @@
 [project]
 site_name        = "ATBPlayer"
-site_url         = "https://player.aitobox.com/zh/"
+site_url         = "https://player.aitobox.com/guide/zh/"
 site_description = "专为 Mac 打造的安静、极速、本地优先视频播放器——内置离线 AI 语言学习工作站。"
 copyright        = "Copyright © 2026 ATBPlayer"
 docs_dir         = "docs/zh"
-site_dir         = "site/zh"
+site_dir         = "site/guide/zh"
 
 extra_javascript = [
   "javascripts/ascii-diagram.js",
@@ -48,25 +48,26 @@ features    = [
 
 [project.extra]
 multilingual = true
+homepage = "/zh/"
 # Language switcher options
 alternate = [
-  { name = "English", link = "/en/", lang = "en" },
-  { name = "简体中文", link = "/zh/", lang = "zh" },
-  { name = "繁體中文", link = "/zh-tw/", lang = "zh-tw" },
-  { name = "日本語", link = "/ja/", lang = "ja" },
-  { name = "한국어", link = "/ko/", lang = "ko" },
-  { name = "Deutsch", link = "/de/", lang = "de" },
-  { name = "Español", link = "/es/", lang = "es" },
-  { name = "Français", link = "/fr/", lang = "fr" },
-  { name = "Italiano", link = "/it/", lang = "it" },
-  { name = "Português", link = "/pt/", lang = "pt" },
-  { name = "Русский", link = "/ru/", lang = "ru" }
+  { name = "English", link = "/guide/en/", lang = "en" },
+  { name = "简体中文", link = "/guide/zh/", lang = "zh" },
+  { name = "繁體中文", link = "/guide/zh-tw/", lang = "zh-tw" },
+  { name = "日本語", link = "/guide/ja/", lang = "ja" },
+  { name = "한국어", link = "/guide/ko/", lang = "ko" },
+  { name = "Deutsch", link = "/guide/de/", lang = "de" },
+  { name = "Español", link = "/guide/es/", lang = "es" },
+  { name = "Français", link = "/guide/fr/", lang = "fr" },
+  { name = "Italiano", link = "/guide/it/", lang = "it" },
+  { name = "Português", link = "/guide/pt/", lang = "pt" },
+  { name = "Русский", link = "/guide/ru/", lang = "ru" }
 ]
 app_store_url = "https://apps.apple.com/app/id6840287334"
 contact_email = "aitobox@outlook.com"
 forum_url = "https://www.reddit.com/r/AIToBox/"
 footer_links = [
-  { text = "隐私政策", url = "/zh/privacy_policy/" },
+  { text = "隐私政策", url = "/guide/zh/privacy_policy/" },
 ]
 
 [project.markdown_extensions]
