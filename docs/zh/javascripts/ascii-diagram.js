@@ -1,5 +1,5 @@
 /**
- * ATBCmder Documentation - ASCII / Unicode Box Diagram Monospace Normalizer
+ * ATBPlayer Documentation - ASCII / Unicode Box Diagram Monospace Normalizer
  *
  * In web browsers, proportional CJK fallback fonts and system emoji fonts render
  * at variable widths (e.g. 1.0em-1.2em / 14-18px), whereas Western monospace fonts

@@ -11,8 +11,8 @@ Press <kbd>⌘,</kbd> (or click **Settings** at the bottom of the left sidebar) 
 - **App Theme (macOS)**: Choose **💻 Auto (System)** to follow macOS automatically, or lock in **🌙 Dark** (great for movie nights) or **☀️ Light**.
 - **App Language**: Switch the interface between **English (en-US)**, **简体中文 (zh-CN)**, or **System Default**.
 - **Subtitles Appearance**:
-  - Pick your comfortable **Subtitle Font Size** (`14 pt` and up) and watch the **Subtitle Preview** box update live right below it.
-  - Keep **Scale with Player Size** enabled so subtitles automatically grow smoothly when you expand to fullscreen or plug into a large external monitor.
+    - Pick your comfortable **Subtitle Font Size** (`14 pt` and up) and watch the **Subtitle Preview** box update live right below it.
+    - Keep **Scale with Player Size** enabled so subtitles automatically grow smoothly when you expand to fullscreen or plug into a large external monitor.
 
 ---
 
@@ -35,10 +35,10 @@ Open **Settings → AI Subtitles** to pick how speech recognition and translatio
 ### Speech Recognition (Whisper)
 
 - **Local Offline (this Mac)** *(Default — 100% Private)*: Runs completely on your Mac with zero uploads.
-  - **Fast & Light · `tiny` (`Bundled`)**: Already included inside ATBPlayer! Fast startup, low memory, ready immediately with zero setup.
-  - **Balanced · `base`**: A great everyday upgrade (~141 MB download) for sharper accuracy across most videos.
-  - **High Quality · `small`**: Best choice (~465 MB download) for accents, fast dialogue, or technical topics.
-  - Click **Download** on any model to install it directly inside ATBPlayer (automatically verified for integrity), or **Delete** anytime to reclaim space.
+    - **Fast & Light · `tiny` (`Bundled`)**: Already included inside ATBPlayer! Fast startup, low memory, ready immediately with zero setup.
+    - **Balanced · `base`**: A great everyday upgrade (~141 MB download) for sharper accuracy across most videos.
+    - **High Quality · `small`**: Best choice (~465 MB download) for accents, fast dialogue, or technical topics.
+    - Click **Download** on any model to install it directly inside ATBPlayer (automatically verified for integrity), or **Delete** anytime to reclaim space.
 - **Auto-Generate Subtitles on Open**: Turn this on if you'd like ATBPlayer to start transcribing automatically whenever you open a video that has no subtitles yet.
 - **Cloud API** *(Optional)*: Prefer cloud speed? Switch **Recognition Mode** to **Cloud API**, enter an HTTPS API endpoint and API key (stored securely in your **macOS Keychain**). ATBPlayer will always ask for your consent before uploading audio.
 

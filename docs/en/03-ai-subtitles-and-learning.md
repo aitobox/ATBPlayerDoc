@@ -51,7 +51,7 @@ This is where watching turns into effortless learning. Press <kbd>⌘T</kbd> to 
 ![Interactive word lookup popover showing dictionary definitions next to the live synced Transcript sidebar](images/03-word-lookup-and-transcript.png)
 
 1. **Instant Word Lookup Card** — Playback pauses automatically so you never miss the next line. ATBPlayer's built-in offline dictionary immediately shows the word (plus its base root form, like `echoes → echo`), phonetic pronunciation (IPA), a **`🔊`** button to hear it spoken aloud, part-of-speech tags, and clear definitions.
-   - *Need deeper nuance for slang or idioms?* Click **✨ AI context analysis** inside the card (available when you connect an online AI API in Settings) to get a tailored explanation of what the word means in *that exact sentence*.
+    - *Need deeper nuance for slang or idioms?* Click **✨ AI context analysis** inside the card (available when you connect an online AI API in Settings) to get a tailored explanation of what the word means in *that exact sentence*.
 2. **Searchable Transcript & Export** — Type any keyword into **Search the transcript…** to find a quote instantly, or click **⬇ Export** to save the script.
 3. **Live Synced Script** — The active line highlights automatically as the video plays. Click **any line** in the transcript to jump straight to that moment.
 

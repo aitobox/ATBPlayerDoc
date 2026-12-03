@@ -11,8 +11,8 @@
 - **应用外观（App Theme · macOS）**：选择 **💻 Auto (System)** 自动跟随 macOS 系统外观，或手动锁定 **🌙 Dark（深色模式，夜晚观影更舒适）** 或 **☀️ Light（浅色模式）**。
 - **界面语言（App Language）**：可在 **English (en-US)**、**简体中文 (zh-CN)** 或 **System Default（跟随系统）** 之间自由切换。
 - **字幕外观（Subtitles Appearance）**：
-  - 选择最舒适的 **字幕字号（Subtitle Font Size）**（`14 pt` 及以上），下方的 **字幕预览（Subtitle Preview）** 框会实时呈现渲染效果。
-  - 保持开启 **随播放器尺寸缩放（Scale with Player Size）**，当你切换到全屏或外接大屏显示器时，字幕会自动平滑等比放大。
+    - 选择最舒适的 **字幕字号（Subtitle Font Size）**（`14 pt` 及以上），下方的 **字幕预览（Subtitle Preview）** 框会实时呈现渲染效果。
+    - 保持开启 **随播放器尺寸缩放（Scale with Player Size）**，当你切换到全屏或外接大屏显示器时，字幕会自动平滑等比放大。
 
 ---
 
@@ -35,10 +35,10 @@
 ### 语音识别（Speech Recognition · Whisper）
 
 - **本地离线（Local Offline · this Mac）** *（默认选项 · 100% 隐私安全）*：完全在你的 Mac 上本地运行，零数据上传。
-  - **轻快版 · `tiny`（`Bundled` 已内置）**：随 ATBPlayer 一同内置！启动迅速、内存占用低，零配置开箱即用。
-  - **均衡版 · `base`**：适合日常使用的进阶选择（约 141 MB 下载体积），在绝大多数视频上提供更精准的识别效果。
-  - **高质量版 · `small`**：应对较重口音、快速对白或专业领域内容的最佳选择（约 465 MB 下载体积）。
-  - 点击任意模型旁的 **Download（下载）** 即可直接在 ATBPlayer 内安装（自动校验文件完整性），也可随时点击 **Delete（删除）** 释放磁盘空间。
+    - **轻快版 · `tiny`（`Bundled` 已内置）**：随 ATBPlayer 一同内置！启动迅速、内存占用低，零配置开箱即用。
+    - **均衡版 · `base`**：适合日常使用的进阶选择（约 141 MB 下载体积），在绝大多数视频上提供更精准的识别效果。
+    - **高质量版 · `small`**：应对较重口音、快速对白或专业领域内容的最佳选择（约 465 MB 下载体积）。
+    - 点击任意模型旁的 **Download（下载）** 即可直接在 ATBPlayer 内安装（自动校验文件完整性），也可随时点击 **Delete（删除）** 释放磁盘空间。
 - **打开无字幕视频时自动生成（Auto-Generate Subtitles on Open）**：开启后，每当你打开一部尚无字幕的视频，ATBPlayer 会自动开始离线语音转写。
 - **云端 API（Cloud API）** *（可选）*：更偏好云端转写速度？将 **识别模式（Recognition Mode）** 切换为 **Cloud API**，填入 HTTPS 接口地址与 API Key（密钥安全保存在你的 **macOS 钥匙串 / Keychain** 中）。在上传任何音频前，ATBPlayer 都会先征求你的明确同意。
 

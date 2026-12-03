@@ -243,3 +243,50 @@ def test_pages_site_artifact_completeness():
     assert (SITE_DIR / "en/index.html").is_file()
     assert (SITE_DIR / "zh/index.html").is_file()
     assert "ATBPlayer" in (SITE_DIR / "index.html").read_text(encoding="utf-8")
+
+
+def test_nested_lists_render_with_proper_hierarchy():
+    for lang in ("en", "zh"):
+        ch3 = BeautifulSoup(
+            (SITE_DIR / lang / "03-ai-subtitles-and-learning/index.html").read_text(encoding="utf-8"),
+            "lxml",
+        )
+        # The word-lookup callout <ol> must have exactly 3 top-level <li> items matching screenshot callouts 1-3,
+        # with the AI context analysis bullet nested inside item 1.
+        word_lookup_ols = [
+            ol for ol in ch3.select("article ol") if "AI context analysis" in ol.get_text()
+        ]
+        assert len(word_lookup_ols) == 1, f"{lang} ch3 missing word-lookup <ol>"
+        top_lis = word_lookup_ols[0].find_all("li", recursive=False)
+        assert len(top_lis) == 3, f"{lang} ch3 callout <ol> collapsed into {len(top_lis)} items instead of 3"
+        assert top_lis[0].find("ul") is not None, f"{lang} ch3 item 1 missing nested <ul>"
+
+        ch5 = BeautifulSoup(
+            (SITE_DIR / lang / "05-settings-and-backup/index.html").read_text(encoding="utf-8"),
+            "lxml",
+        )
+        nested_uls = ch5.select("article ul li > ul")
+        assert len(nested_uls) >= 2, (
+            f"{lang} ch5 expected >=2 nested <ul> (Subtitles Appearance & Local Offline models), got {len(nested_uls)}"
+        )
+
+
+def test_no_atbcmder_in_shipped_js_and_css():
+    for lang in ("en", "zh"):
+        assets = [
+            SITE_DIR / lang / "stylesheets/extra.css",
+            SITE_DIR / lang / "javascripts/ascii-diagram.js",
+            SITE_DIR / lang / "javascripts/katex.js",
+            SITE_DIR / lang / "javascripts/language-detector.js",
+        ]
+        for asset in assets:
+            assert asset.is_file(), f"Missing built asset: {asset}"
+            text = asset.read_text(encoding="utf-8")
+            assert "ATBCmder" not in text, f"ATBCmder leftover in {asset}"
+            assert "cmder.aitobox.com" not in text, f"cmder.aitobox.com leftover in {asset}"
+
+
+def test_zh_media_library_import_does_not_say_favorites():
+    text = (REPO_ROOT / "docs/zh/04-library-and-playlists.md").read_text(encoding="utf-8")
+    assert "将新文件直接加入收藏" not in text
+    assert "将新文件直接加入媒体库" in text
