@@ -1,7 +1,6 @@
 /**
  * ATBPlayer Documentation - Automatic Browser Language Detection & Redirection
- * Supports English ('en') and Simplified Chinese ('zh') with client-side routing,
- * URL override, and UI switcher hydration.
+ * Supports 11 languages with client-side routing, URL override, and UI switcher hydration.
  */
 (function () {
   'use strict';
@@ -10,10 +9,26 @@
 
   var SUPPORTED_LANGS = {
     'en': 'English',
-    'zh': '简体中文'
+    'zh': '简体中文',
+    'zh-tw': '繁體中文',
+    'ja': '日本語',
+    'ko': '한국어',
+    'de': 'Deutsch',
+    'es': 'Español',
+    'fr': 'Français',
+    'it': 'Italiano',
+    'pt': 'Português',
+    'ru': 'Русский'
   };
 
-  // Helper to extract query parameter (e.g. ?lang=zh or ?lang=en)
+  function normalizeCode(code) {
+    if (!code || typeof code !== 'string') return null;
+    var norm = code.toLowerCase().trim().replace(/_/g, '-');
+    if (norm === 'zh-hant') return 'zh-tw';
+    return norm;
+  }
+
+  // Helper to extract query parameter (e.g. ?lang=zh or ?lang=ja)
   function getQueryParam(name, searchStr) {
     try {
       var search = searchStr !== undefined ? searchStr : (typeof window !== 'undefined' ? window.location.search : '');
@@ -24,16 +39,23 @@
     }
   }
 
-  // Matches browser locale string against active languages ('en', 'zh')
+  // Matches browser locale string against the 11 active languages
   function matchBrowserLocale(localeStr) {
     if (!localeStr || typeof localeStr !== 'string') return null;
-    var l = localeStr.toLowerCase().trim();
+    var l = localeStr.toLowerCase().trim().replace(/_/g, '-');
 
+    // Traditional Chinese prefixes (must be checked before generic zh)
     if (
       l.indexOf('zh-tw') === 0 ||
       l.indexOf('zh-hk') === 0 ||
       l.indexOf('zh-mo') === 0 ||
-      l.indexOf('zh-hant') === 0 ||
+      l.indexOf('zh-hant') === 0
+    ) {
+      return 'zh-tw';
+    }
+
+    // Simplified / Generic Chinese prefixes
+    if (
       l.indexOf('zh-cn') === 0 ||
       l.indexOf('zh-sg') === 0 ||
       l.indexOf('zh-hans') === 0 ||
@@ -42,6 +64,14 @@
       return 'zh';
     }
 
+    if (l.indexOf('ja') === 0) return 'ja';
+    if (l.indexOf('ko') === 0) return 'ko';
+    if (l.indexOf('de') === 0) return 'de';
+    if (l.indexOf('es') === 0) return 'es';
+    if (l.indexOf('fr') === 0) return 'fr';
+    if (l.indexOf('it') === 0) return 'it';
+    if (l.indexOf('pt') === 0) return 'pt';
+    if (l.indexOf('ru') === 0) return 'ru';
     if (l.indexOf('en') === 0) return 'en';
 
     return null;
@@ -70,10 +100,10 @@
     return 'en';
   }
 
-  // Extracts language code from pathname (e.g. /zh/01-getting-started/ -> zh)
+  // Extracts language code from pathname (e.g. /zh-tw/01-getting-started/ -> zh-tw)
   function getCurrentPageLang(pathname) {
     if (!pathname || typeof pathname !== 'string') return null;
-    var match = pathname.match(/(?:^|\/)(en|zh)(?:$|\/)/i);
+    var match = pathname.match(/(?:^|\/)(zh-tw|en|zh|ja|ko|de|es|fr|it|pt|ru)(?:$|\/)/i);
     return match ? match[1].toLowerCase() : null;
   }
 
@@ -99,16 +129,13 @@
     }
 
     // 1. Query parameter ?lang=<code> (explicit user override)
-    var explicitLang = getQueryParam('lang');
+    var explicitLang = normalizeCode(getQueryParam('lang'));
     var targetLang = null;
-    if (explicitLang) {
-      explicitLang = explicitLang.toLowerCase();
-      if (SUPPORTED_LANGS.hasOwnProperty(explicitLang)) {
-        targetLang = explicitLang;
-        try {
-          localStorage.setItem(STORAGE_KEY, targetLang);
-        } catch (e) {}
-      }
+    if (explicitLang && SUPPORTED_LANGS.hasOwnProperty(explicitLang)) {
+      targetLang = explicitLang;
+      try {
+        localStorage.setItem(STORAGE_KEY, targetLang);
+      } catch (e) {}
     }
 
     // Check internal navigation protection:
@@ -136,13 +163,10 @@
     if (!targetLang) {
       var savedPreference = null;
       try {
-        savedPreference = localStorage.getItem(STORAGE_KEY);
+        savedPreference = normalizeCode(localStorage.getItem(STORAGE_KEY));
       } catch (e) {}
-      if (savedPreference) {
-        savedPreference = savedPreference.toLowerCase();
-        if (SUPPORTED_LANGS.hasOwnProperty(savedPreference)) {
-          targetLang = savedPreference;
-        }
+      if (savedPreference && SUPPORTED_LANGS.hasOwnProperty(savedPreference)) {
+        targetLang = savedPreference;
       }
     }
 

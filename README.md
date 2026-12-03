@@ -2,7 +2,8 @@
 
 Official documentation repository for **ATBPlayer** — a calm, fast, local-first video player for Mac with an offline AI language studio built right in.
 
-🌐 **Live Documentation Site:** [https://player.aitobox.com](https://player.aitobox.com) ([English](https://player.aitobox.com/en/) · [简体中文](https://player.aitobox.com/zh/))  
+🌐 **Live Documentation Site:** [https://player.aitobox.com](https://player.aitobox.com)  
+🗣️ **Supported Languages (11):** [English](https://player.aitobox.com/en/) · [简体中文](https://player.aitobox.com/zh/) · [繁體中文](https://player.aitobox.com/zh-tw/) · [日本語](https://player.aitobox.com/ja/) · [한국어](https://player.aitobox.com/ko/) · [Deutsch](https://player.aitobox.com/de/) · [Español](https://player.aitobox.com/es/) · [Français](https://player.aitobox.com/fr/) · [Italiano](https://player.aitobox.com/it/) · [Português](https://player.aitobox.com/pt/) · [Русский](https://player.aitobox.com/ru/)  
  **Download on the Mac App Store:** [ATBPlayer for macOS](https://apps.apple.com/app/id6840287334)
 
 ![ATBPlayer playing a video with dual-language subtitles and floating cinema controls](docs/en/images/hero-cinema-player.png)
@@ -28,10 +29,10 @@ The site is built with [Zensical](https://github.com/zensical) using the **Glaci
 | Directory / File | Description |
 | :--- | :--- |
 | [`docs/en/`](docs/en/index.md) | Canonical English user guide (Overview, Chapters 1–6, Privacy Policy, and screenshots) |
-| [`docs/zh/`](docs/zh/index.md) | 1:1 Simplified Chinese user guide mirrored from `docs/en/` |
-| [`zensical.en.toml`](zensical.en.toml) / [`zensical.zh.toml`](zensical.zh.toml) | Bilingual Zensical site configurations |
+| `docs/<lang>/` | 1:1 localized user guides (`zh`, `zh-tw`, `ja`, `ko`, `de`, `es`, `fr`, `it`, `pt`, `ru`) mirrored from `docs/en/` |
+| `zensical.<lang>.toml` | Multilingual Zensical site configurations (11 languages) |
 | [`overrides/`](overrides/) | Custom Apple glassmorphic header, language switcher, and footer overrides |
-| [`root_index.html`](root_index.html) | Automatic browser locale redirector (`/` → `/en/` or `/zh/`) |
+| [`root_index.html`](root_index.html) | Automatic browser locale redirector (`/` → active language, defaulting to `/en/`) |
 | [`test.sh`](test.sh) | Local lint, static build, and preview server helper |
 | [`tests/`](tests/) | Automated `pytest` verification for routing, built HTML, links, assets, and EN/ZH parity |
 

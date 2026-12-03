@@ -9,6 +9,8 @@ from bs4 import BeautifulSoup
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SITE_DIR = REPO_ROOT / "site"
 
+ALL_LANGS = ["en", "zh", "zh-tw", "ja", "ko", "de", "es", "fr", "it", "pt", "ru"]
+
 EXPECTED_MD_FILES = [
     "index.md",
     "01-getting-started.md",
@@ -65,8 +67,11 @@ def _resolve_site_target(html_file: Path, raw_ref: str) -> Path | None:
     return candidate
 
 
-def _assert_lang_site_html(lang: str, footer_privacy_href: str, skip_other_lang_links: bool = False):
+def _assert_lang_site_html(lang: str):
     html_files = _page_html_paths(lang)
+    footer_privacy_href = f"/{lang}/privacy_policy/"
+    expected_html_lang_prefix = "zh" if lang.startswith("zh") else lang
+
     for html_file in html_files:
         assert html_file.is_file(), f"Missing built HTML page: {html_file}"
         content = html_file.read_text(encoding="utf-8")
@@ -74,9 +79,11 @@ def _assert_lang_site_html(lang: str, footer_privacy_href: str, skip_other_lang_
 
         html_tag = soup.find("html")
         assert html_tag is not None
-        assert html_tag.get("lang", "").startswith(lang), f"{html_file} lang={html_tag.get('lang')}"
+        assert html_tag.get("lang", "").lower().startswith(expected_html_lang_prefix), (
+            f"{html_file} lang={html_tag.get('lang')}"
+        )
 
-        # Language detector loaded at most once
+        # Language detector loaded exactly once
         detector_scripts = [
             s.get("src", "")
             for s in soup.find_all("script", src=True)
@@ -84,8 +91,8 @@ def _assert_lang_site_html(lang: str, footer_privacy_href: str, skip_other_lang_
         ]
         assert len(detector_scripts) == 1, f"{html_file} detector scripts: {detector_scripts}"
 
-        # No ATBCmder leftovers anywhere in built HTML
-        for forbidden in ["ATBCmder", "cmder.aitobox.com", "cmder@aitobox.com"]:
+        # No ATBCmder or GitHub repo leftovers anywhere in built HTML
+        for forbidden in ["ATBCmder", "cmder.aitobox.com", "cmder@aitobox.com", "github.com/aitobox/ATBPlayerDoc"]:
             assert forbidden not in content, f"Forbidden '{forbidden}' in {html_file}"
 
         # Header links
@@ -95,10 +102,10 @@ def _assert_lang_site_html(lang: str, footer_privacy_href: str, skip_other_lang_
         assert "https://apps.apple.com/app/id6840287334" in header_hrefs
         assert "mailto:aitobox@outlook.com" in header_hrefs
         assert "https://www.reddit.com/r/AIToBox/" in header_hrefs
-        assert not any("github.com/aitobox/ATBPlayerDoc" in h for h in header_hrefs)
-        assert "github.com/aitobox/ATBPlayerDoc" not in content
-        assert any(h.startswith("/en/") for h in header_hrefs)
-        assert any(h.startswith("/zh/") for h in header_hrefs)
+        for alt_lang in ALL_LANGS:
+            assert any(h.startswith(f"/{alt_lang}/") for h in header_hrefs), (
+                f"{html_file} missing switcher link for /{alt_lang}/"
+            )
 
         # Footer relative privacy link without target="_blank"
         footer_links = soup.select(".atb-footer-custom-links a")
@@ -107,72 +114,27 @@ def _assert_lang_site_html(lang: str, footer_privacy_href: str, skip_other_lang_
         assert matching[0].get("target") is None
 
         # Check every internal <a href> and <img src>
-        other_lang = "zh" if lang == "en" else "en"
         for tag, attr in [(a, "href") for a in soup.find_all("a", href=True)] + [
             (img, "src") for img in soup.find_all("img", src=True)
         ]:
             ref = tag.get(attr, "")
             assert "README.md" not in ref, f"Stale README.md link in {html_file}: {ref}"
             assert "user-guide.md" not in ref, f"Stale user-guide.md link in {html_file}: {ref}"
-            if skip_other_lang_links and ref.startswith(f"/{other_lang}/"):
-                continue
             target = _resolve_site_target(html_file, ref)
             if target is not None:
                 assert target.is_file(), f"Broken {attr}='{ref}' in {html_file} -> {target}"
 
 
-def test_en_source_files_and_images_present():
-    en_dir = REPO_ROOT / "docs/en"
-    md_files = sorted(p.name for p in en_dir.glob("*.md"))
-    assert md_files == sorted(EXPECTED_MD_FILES)
-    assert not (en_dir / "README.md").exists()
-    assert not (en_dir / "user-guide.md").exists()
-
-    img_files = sorted(p.name for p in (en_dir / "images").glob("*.png"))
-    assert img_files == sorted(EXPECTED_IMAGES)
+def test_all_11_languages_source_files_and_images_parity():
+    for lang in ALL_LANGS:
+        lang_dir = REPO_ROOT / "docs" / lang
+        md_files = sorted(p.name for p in lang_dir.glob("*.md"))
+        assert md_files == sorted(EXPECTED_MD_FILES), f"MD mismatch in docs/{lang}: {md_files}"
+        img_files = sorted(p.name for p in (lang_dir / "images").glob("*.png"))
+        assert img_files == sorted(EXPECTED_IMAGES), f"Image mismatch in docs/{lang}/images"
 
 
-def test_en_privacy_policy_remediated():
-    text = (REPO_ROOT / "docs/en/privacy_policy.md").read_text(encoding="utf-8")
-    assert "aitobox@outlook.com" in text
-    assert "Whisper" in text
-    assert "On-Device Translation" in text or "on-device translation" in text.lower()
-    assert "Keychain" in text
-    for forbidden in ["cmder@aitobox.com", "FTP", "SFTP", "WebDAV", "Samba", "ATBCmder"]:
-        assert forbidden not in text, f"Leftover '{forbidden}' in docs/en/privacy_policy.md"
-
-
-def test_en_markdown_lists_md032():
-    files = [REPO_ROOT / "docs/en" / f for f in EXPECTED_MD_FILES]
-    for f in files:
-        assert f.is_file(), f"Missing EN doc: {f}"
-    proc = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "scripts/format_markdown_lists.py"), "--check", *(str(f) for f in files)],
-        cwd=REPO_ROOT,
-        capture_output=True,
-        text=True,
-    )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-
-
-def test_en_built_site_html_links_images_and_chrome():
-    _assert_lang_site_html("en", "/en/privacy_policy/", skip_other_lang_links=True)
-
-
-def test_zh_and_en_source_parity():
-    en_dir = REPO_ROOT / "docs/en"
-    zh_dir = REPO_ROOT / "docs/zh"
-    en_mds = sorted(p.name for p in en_dir.glob("*.md"))
-    zh_mds = sorted(p.name for p in zh_dir.glob("*.md"))
-    assert zh_mds == en_mds == sorted(EXPECTED_MD_FILES)
-
-    en_imgs = sorted(p.name for p in (en_dir / "images").glob("*.png"))
-    zh_imgs = sorted(p.name for p in (zh_dir / "images").glob("*.png"))
-    assert zh_imgs == en_imgs == sorted(EXPECTED_IMAGES)
-
-
-def test_zh_no_legacy_or_atbcmder_content():
-    zh_dir = REPO_ROOT / "docs/zh"
+def test_all_11_languages_no_legacy_or_atbcmder_content():
     forbidden_terms = [
         "yt-dlp",
         "cookies.txt",
@@ -184,21 +146,29 @@ def test_zh_no_legacy_or_atbcmder_content():
         "Samba",
         "FTP",
         "WebDAV",
+        "github.com/aitobox/ATBPlayerDoc",
     ]
-    for md_name in EXPECTED_MD_FILES:
-        md_path = zh_dir / md_name
-        assert md_path.is_file(), f"Missing ZH doc: {md_path}"
-        text = md_path.read_text(encoding="utf-8")
-        for term in forbidden_terms:
-            assert term not in text, f"Forbidden legacy term '{term}' in {md_path}"
+    for lang in ALL_LANGS:
+        lang_dir = REPO_ROOT / "docs" / lang
+        for md_name in EXPECTED_MD_FILES:
+            md_path = lang_dir / md_name
+            assert md_path.is_file(), f"Missing doc: {md_path}"
+            text = md_path.read_text(encoding="utf-8")
+            for term in forbidden_terms:
+                assert term not in text, f"Forbidden term '{term}' in {md_path}"
 
 
-def test_zh_markdown_lists_md032():
-    files = [REPO_ROOT / "docs/zh" / f for f in EXPECTED_MD_FILES]
-    for f in files:
-        assert f.is_file(), f"Missing ZH doc: {f}"
+def test_en_privacy_policy_remediated():
+    text = (REPO_ROOT / "docs/en/privacy_policy.md").read_text(encoding="utf-8")
+    assert "aitobox@outlook.com" in text
+    assert "Whisper" in text
+    assert "On-Device Translation" in text or "on-device translation" in text.lower()
+    assert "Keychain" in text
+
+
+def test_all_11_languages_markdown_lists_md032():
     proc = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "scripts/format_markdown_lists.py"), "--check", *(str(f) for f in files)],
+        [sys.executable, str(REPO_ROOT / "scripts/format_markdown_lists.py"), "--check"],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
@@ -206,60 +176,23 @@ def test_zh_markdown_lists_md032():
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
-def test_zh_built_site_and_bilingual_switcher_parity():
-    # Both EN and ZH built HTML must cross-link cleanly with zero broken language switcher targets
-    _assert_lang_site_html("zh", "/zh/privacy_policy/", skip_other_lang_links=False)
-    _assert_lang_site_html("en", "/en/privacy_policy/", skip_other_lang_links=False)
+def test_all_11_built_sites_html_links_images_and_switcher_parity():
+    for lang in ALL_LANGS:
+        _assert_lang_site_html(lang)
 
 
-def test_legacy_docs_guide_removed():
-    assert not (REPO_ROOT / "docs/guide").exists(), "Legacy docs/guide directory must be removed"
-
-
-def test_github_pages_deploy_workflow():
-    wf_path = REPO_ROOT / ".github/workflows/deploy.yml"
-    assert wf_path.is_file(), "Missing .github/workflows/deploy.yml"
-    data = yaml.safe_load(wf_path.read_text(encoding="utf-8"))
-
-    # Note: PyYAML parses unquoted 'on:' as boolean True
-    triggers = data.get("on", data.get(True))
-    assert "push" in triggers
-    assert "main" in triggers["push"]["branches"]
-    assert "workflow_dispatch" in triggers
-
-    raw = wf_path.read_text(encoding="utf-8")
-    assert "actions/configure-pages" in raw
-    assert "actions/upload-pages-artifact" in raw
-    assert "actions/deploy-pages" in raw
-    assert "requirements.txt" in raw
-    assert "./test.sh -b" in raw or ("zensical.en.toml" in raw and "zensical.zh.toml" in raw)
-    assert "path: site" in raw
-
-
-def test_pages_site_artifact_completeness():
-    assert (SITE_DIR / "index.html").is_file(), "Missing site/index.html root redirector"
-    assert (SITE_DIR / "CNAME").is_file(), "Missing site/CNAME"
-    assert (SITE_DIR / "CNAME").read_text(encoding="utf-8").strip() == "player.aitobox.com"
-    assert (SITE_DIR / ".nojekyll").is_file(), "Missing site/.nojekyll"
-    assert (SITE_DIR / "en/index.html").is_file()
-    assert (SITE_DIR / "zh/index.html").is_file()
-    assert "ATBPlayer" in (SITE_DIR / "index.html").read_text(encoding="utf-8")
-
-
-def test_nested_lists_render_with_proper_hierarchy():
-    for lang in ("en", "zh"):
+def test_nested_lists_render_with_proper_hierarchy_all_langs():
+    for lang in ALL_LANGS:
         ch3 = BeautifulSoup(
             (SITE_DIR / lang / "03-ai-subtitles-and-learning/index.html").read_text(encoding="utf-8"),
             "lxml",
         )
-        # The word-lookup callout <ol> must have exactly 3 top-level <li> items matching screenshot callouts 1-3,
-        # with the AI context analysis bullet nested inside item 1.
         word_lookup_ols = [
             ol for ol in ch3.select("article ol") if "AI context analysis" in ol.get_text()
         ]
-        assert len(word_lookup_ols) == 1, f"{lang} ch3 missing word-lookup <ol>"
+        assert len(word_lookup_ols) == 1, f"{lang} ch3 missing word-lookup <ol> with 'AI context analysis'"
         top_lis = word_lookup_ols[0].find_all("li", recursive=False)
-        assert len(top_lis) == 3, f"{lang} ch3 callout <ol> collapsed into {len(top_lis)} items instead of 3"
+        assert len(top_lis) == 3, f"{lang} ch3 callout <ol> has {len(top_lis)} items instead of 3"
         assert top_lis[0].find("ul") is not None, f"{lang} ch3 item 1 missing nested <ul>"
 
         ch5 = BeautifulSoup(
@@ -272,8 +205,8 @@ def test_nested_lists_render_with_proper_hierarchy():
         )
 
 
-def test_no_atbcmder_in_shipped_js_and_css():
-    for lang in ("en", "zh"):
+def test_no_atbcmder_in_shipped_js_and_css_all_langs():
+    for lang in ALL_LANGS:
         assets = [
             SITE_DIR / lang / "stylesheets/extra.css",
             SITE_DIR / lang / "javascripts/ascii-diagram.js",
@@ -291,3 +224,36 @@ def test_zh_media_library_import_does_not_say_favorites():
     text = (REPO_ROOT / "docs/zh/04-library-and-playlists.md").read_text(encoding="utf-8")
     assert "将新文件直接加入收藏" not in text
     assert "将新文件直接加入媒体库" in text
+
+
+def test_legacy_docs_guide_removed():
+    assert not (REPO_ROOT / "docs/guide").exists(), "Legacy docs/guide directory must be removed"
+
+
+def test_github_pages_deploy_workflow():
+    wf_path = REPO_ROOT / ".github/workflows/deploy.yml"
+    assert wf_path.is_file(), "Missing .github/workflows/deploy.yml"
+    data = yaml.safe_load(wf_path.read_text(encoding="utf-8"))
+
+    triggers = data.get("on", data.get(True))
+    assert "push" in triggers
+    assert "main" in triggers["push"]["branches"]
+    assert "workflow_dispatch" in triggers
+
+    raw = wf_path.read_text(encoding="utf-8")
+    assert "actions/configure-pages" in raw
+    assert "actions/upload-pages-artifact" in raw
+    assert "actions/deploy-pages" in raw
+    assert "requirements.txt" in raw
+    assert "./test.sh -b" in raw
+    assert "path: site" in raw
+
+
+def test_pages_site_artifact_completeness():
+    assert (SITE_DIR / "index.html").is_file(), "Missing site/index.html root redirector"
+    assert (SITE_DIR / "CNAME").is_file(), "Missing site/CNAME"
+    assert (SITE_DIR / "CNAME").read_text(encoding="utf-8").strip() == "player.aitobox.com"
+    assert (SITE_DIR / ".nojekyll").is_file(), "Missing site/.nojekyll"
+    for lang in ALL_LANGS:
+        assert (SITE_DIR / lang / "index.html").is_file(), f"Missing site/{lang}/index.html"
+    assert "ATBPlayer" in (SITE_DIR / "index.html").read_text(encoding="utf-8")

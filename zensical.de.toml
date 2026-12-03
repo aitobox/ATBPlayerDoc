@@ -1,0 +1,95 @@
+[project]
+site_name        = "ATBPlayer"
+site_url         = "https://player.aitobox.com/de/"
+site_description = "Ihr ruhiger, schneller, lokal arbeitender Videoplayer für den Mac — mit integriertem Offline-KI-Sprachstudio."
+copyright        = "Copyright © 2026 ATBPlayer"
+docs_dir         = "docs/de"
+site_dir         = "site/de"
+
+extra_javascript = [
+  "javascripts/ascii-diagram.js",
+  "vendor/katex/katex.min.js",
+  "vendor/katex/contrib/auto-render.min.js",
+  "vendor/katex/contrib/copy-tex.min.js",
+  "vendor/katex/contrib/mhchem.min.js",
+  "javascripts/katex.js"
+]
+extra_css = [
+  "vendor/katex/katex.min.css",
+  "stylesheets/extra.css"
+]
+
+nav = [
+  { "Startseite" = "index.md" },
+  { "1. Erste Schritte" = "01-getting-started.md" },
+  { "2. Wiedergabe, Gesten & Klang" = "02-playback-and-controls.md" },
+  { "3. Offline-KI-Untertitel & Sprachstudio" = "03-ai-subtitles-and-learning.md" },
+  { "4. Mediathek & Wiedergabelisten" = "04-library-and-playlists.md" },
+  { "5. Einstellungen, KI-Modelle & Backups" = "05-settings-and-backup.md" },
+  { "6. Tastenkürzel & FAQ" = "06-shortcuts-and-faq.md" },
+  { "Datenschutzerklärung" = "privacy_policy.md" }
+]
+
+[project.theme]
+name        = "material"
+custom_dir  = "overrides"
+language    = "de"
+palette     = [
+  { scheme = "default", primary = "light-blue", accent = "cyan", media = "(prefers-color-scheme: light)" },
+  { scheme = "slate", primary = "light-blue", accent = "cyan", media = "(prefers-color-scheme: dark)" }
+]
+font        = { text = "Inter", code = "JetBrains Mono" }
+features    = [
+  "navigation.top",
+  "navigation.footer",
+  "search.highlight",
+  "content.code.copy"
+]
+
+[project.extra]
+multilingual = true
+# Language switcher options
+alternate = [
+  { name = "English", link = "/en/", lang = "en" },
+  { name = "简体中文", link = "/zh/", lang = "zh" },
+  { name = "繁體中文", link = "/zh-tw/", lang = "zh-tw" },
+  { name = "日本語", link = "/ja/", lang = "ja" },
+  { name = "한국어", link = "/ko/", lang = "ko" },
+  { name = "Deutsch", link = "/de/", lang = "de" },
+  { name = "Español", link = "/es/", lang = "es" },
+  { name = "Français", link = "/fr/", lang = "fr" },
+  { name = "Italiano", link = "/it/", lang = "it" },
+  { name = "Português", link = "/pt/", lang = "pt" },
+  { name = "Русский", link = "/ru/", lang = "ru" }
+]
+app_store_url = "https://apps.apple.com/app/id6840287334"
+contact_email = "aitobox@outlook.com"
+forum_url = "https://www.reddit.com/r/AIToBox/"
+footer_links = [
+  { text = "Datenschutzerklärung", url = "/de/privacy_policy/" },
+]
+
+[project.markdown_extensions]
+admonition = {}
+gfm_admonition = {}
+abbr = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc = { permalink = true }
+"pymdownx.arithmatex" = { generic = true }
+"pymdownx.betterem" = {}
+"pymdownx.caret" = {}
+"pymdownx.details" = {}
+"pymdownx.emoji" = { emoji_generator = "zensical.extensions.emoji.to_svg", emoji_index = "zensical.extensions.emoji.twemoji" }
+"pymdownx.highlight" = { anchor_linenums = true, line_spans = "__span", pygments_lang_class = true }
+"pymdownx.inlinehilite" = {}
+"pymdownx.keys" = {}
+"pymdownx.magiclink" = {}
+"pymdownx.mark" = {}
+"pymdownx.smartsymbols" = {}
+"pymdownx.superfences" = { custom_fences = [{ name = "mermaid", class = "mermaid" }] }
+"pymdownx.tabbed" = { alternate_style = true, combine_header_slug = true }
+"pymdownx.tasklist" = { custom_checkbox = true }
+"pymdownx.tilde" = {}
