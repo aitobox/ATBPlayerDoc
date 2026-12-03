@@ -13,7 +13,7 @@
   {% if config.extra and config.extra.footer_links %}
   <div class="atb-footer-custom-links">
     {% for item in config.extra.footer_links %}
-    {% if item.url.startswith('/') %}
+    {% if item.url[:1] == '/' %}
     <a href="{{ item.url }}">{{ item.text }}</a>
     {% else %}
     <a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.text }}</a>

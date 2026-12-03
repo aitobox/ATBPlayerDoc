@@ -1,0 +1,157 @@
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+from bs4 import BeautifulSoup
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SITE_DIR = REPO_ROOT / "site"
+
+EXPECTED_MD_FILES = [
+    "index.md",
+    "01-getting-started.md",
+    "02-playback-and-controls.md",
+    "03-ai-subtitles-and-learning.md",
+    "04-library-and-playlists.md",
+    "05-settings-and-backup.md",
+    "06-shortcuts-and-faq.md",
+    "privacy_policy.md",
+]
+
+EXPECTED_IMAGES = [
+    "01-welcome-dropzone.png",
+    "02-audio-eq-inspector.png",
+    "02-player-controls-annotated.png",
+    "03-subtitle-ai-menu.png",
+    "03-word-lookup-and-transcript.png",
+    "04-media-library.png",
+    "04-playlists.png",
+    "05-settings-ai-models.png",
+    "06-shortcuts-modal.png",
+    "hero-cinema-player.png",
+]
+
+
+def _page_html_paths(lang: str) -> list[Path]:
+    base = SITE_DIR / lang
+    paths = [base / "index.html"]
+    for md in EXPECTED_MD_FILES:
+        if md == "index.md":
+            continue
+        slug = md.removesuffix(".md")
+        paths.append(base / slug / "index.html")
+    return paths
+
+
+def _resolve_site_target(html_file: Path, raw_ref: str) -> Path | None:
+    if not raw_ref or raw_ref.startswith(("#", "mailto:", "javascript:", "data:")):
+        return None
+    parsed = urlparse(raw_ref)
+    if parsed.scheme in ("http", "https"):
+        return None
+    path_part = parsed.path
+    if not path_part:
+        return None
+
+    if path_part.startswith("/"):
+        candidate = (SITE_DIR / path_part.lstrip("/")).resolve()
+    else:
+        candidate = (html_file.parent / path_part).resolve()
+
+    if candidate.is_dir():
+        return candidate / "index.html"
+    return candidate
+
+
+def _assert_lang_site_html(lang: str, footer_privacy_href: str, skip_other_lang_links: bool = False):
+    html_files = _page_html_paths(lang)
+    for html_file in html_files:
+        assert html_file.is_file(), f"Missing built HTML page: {html_file}"
+        content = html_file.read_text(encoding="utf-8")
+        soup = BeautifulSoup(content, "lxml")
+
+        html_tag = soup.find("html")
+        assert html_tag is not None
+        assert html_tag.get("lang", "").startswith(lang), f"{html_file} lang={html_tag.get('lang')}"
+
+        # Language detector loaded at most once
+        detector_scripts = [
+            s.get("src", "")
+            for s in soup.find_all("script", src=True)
+            if "language-detector.js" in s.get("src", "")
+        ]
+        assert len(detector_scripts) == 1, f"{html_file} detector scripts: {detector_scripts}"
+
+        # No ATBCmder leftovers anywhere in built HTML
+        for forbidden in ["ATBCmder", "cmder.aitobox.com", "cmder@aitobox.com"]:
+            assert forbidden not in content, f"Forbidden '{forbidden}' in {html_file}"
+
+        # Header links
+        header = soup.find("header")
+        assert header is not None
+        header_hrefs = [a.get("href", "") for a in header.find_all("a", href=True)]
+        assert "https://apps.apple.com/app/id6840287334" in header_hrefs
+        assert "mailto:aitobox@outlook.com" in header_hrefs
+        assert "https://github.com/aitobox/ATBPlayerDoc/discussions" in header_hrefs
+        assert "https://github.com/aitobox/ATBPlayerDoc" in header_hrefs
+        assert any(h.startswith("/en/") for h in header_hrefs)
+        assert any(h.startswith("/zh/") for h in header_hrefs)
+
+        # Footer relative privacy link without target="_blank"
+        footer_links = soup.select(".atb-footer-custom-links a")
+        matching = [a for a in footer_links if a.get("href") == footer_privacy_href]
+        assert len(matching) == 1, f"{html_file} footer links: {footer_links}"
+        assert matching[0].get("target") is None
+
+        # Check every internal <a href> and <img src>
+        other_lang = "zh" if lang == "en" else "en"
+        for tag, attr in [(a, "href") for a in soup.find_all("a", href=True)] + [
+            (img, "src") for img in soup.find_all("img", src=True)
+        ]:
+            ref = tag.get(attr, "")
+            assert "README.md" not in ref, f"Stale README.md link in {html_file}: {ref}"
+            assert "user-guide.md" not in ref, f"Stale user-guide.md link in {html_file}: {ref}"
+            if skip_other_lang_links and ref.startswith(f"/{other_lang}/"):
+                continue
+            target = _resolve_site_target(html_file, ref)
+            if target is not None:
+                assert target.is_file(), f"Broken {attr}='{ref}' in {html_file} -> {target}"
+
+
+def test_en_source_files_and_images_present():
+    en_dir = REPO_ROOT / "docs/en"
+    md_files = sorted(p.name for p in en_dir.glob("*.md"))
+    assert md_files == sorted(EXPECTED_MD_FILES)
+    assert not (en_dir / "README.md").exists()
+    assert not (en_dir / "user-guide.md").exists()
+
+    img_files = sorted(p.name for p in (en_dir / "images").glob("*.png"))
+    assert img_files == sorted(EXPECTED_IMAGES)
+
+
+def test_en_privacy_policy_remediated():
+    text = (REPO_ROOT / "docs/en/privacy_policy.md").read_text(encoding="utf-8")
+    assert "aitobox@outlook.com" in text
+    assert "Whisper" in text
+    assert "On-Device Translation" in text or "on-device translation" in text.lower()
+    assert "Keychain" in text
+    for forbidden in ["cmder@aitobox.com", "FTP", "SFTP", "WebDAV", "Samba", "ATBCmder"]:
+        assert forbidden not in text, f"Leftover '{forbidden}' in docs/en/privacy_policy.md"
+
+
+def test_en_markdown_lists_md032():
+    files = [REPO_ROOT / "docs/en" / f for f in EXPECTED_MD_FILES]
+    for f in files:
+        assert f.is_file(), f"Missing EN doc: {f}"
+    proc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts/format_markdown_lists.py"), "--check", *(str(f) for f in files)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_en_built_site_html_links_images_and_chrome():
+    _assert_lang_site_html("en", "/en/privacy_policy/", skip_other_lang_links=True)
