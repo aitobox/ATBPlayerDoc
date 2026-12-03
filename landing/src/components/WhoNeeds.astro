@@ -1,0 +1,125 @@
+---
+import type { LandingCopy } from '../i18n/types';
+
+interface Props {
+  copy: LandingCopy['whoNeeds'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section
+  id="who-needs"
+  class="scroll-mt-16 border-t border-slate-200 bg-white py-20 dark:border-slate-800 dark:bg-slate-800/60"
+>
+  <div class="mx-auto max-w-[1200px] px-6">
+    <div class="mx-auto mb-12 max-w-3xl text-center">
+      <div
+        class="mb-4 inline-block rounded-full bg-gradient-to-br from-sky-100 to-blue-100 px-4 py-1.5 text-xs font-semibold text-apple-blue dark:from-sky-950/80 dark:to-blue-950/80 dark:text-sky-300 sm:text-sm"
+      >
+        {copy.badge}
+      </div>
+      <h2 class="mb-4 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-4xl">
+        {copy.title}
+      </h2>
+      <p class="text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+        {copy.description}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      {
+        copy.cards.map((card) => (
+          <article class="flex flex-col rounded-2xl border border-slate-200 bg-slate-50 p-7 transition duration-200 hover:-translate-y-0.5 hover:border-apple-blue/40 hover:shadow-lg dark:border-white/10 dark:bg-slate-900/70 dark:hover:border-sky-400/45 dark:hover:shadow-black/40">
+            <div
+              class="mb-4 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-apple-blue/10 text-apple-blue dark:bg-sky-400/15 dark:text-sky-400"
+              aria-hidden="true"
+            >
+              {card.icon === 'cinema' && (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="2" y="4" width="20" height="16" rx="2" />
+                  <polygon points="10 9 15 12 10 15 10 9" />
+                </svg>
+              )}
+              {card.icon === 'language' && (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m5 8 6 6" />
+                  <path d="m4 14 6-6 2-3" />
+                  <path d="M2 5h12" />
+                  <path d="M7 2h1" />
+                  <path d="m22 22-5-10-5 10" />
+                  <path d="M14 18h6" />
+                </svg>
+              )}
+              {card.icon === 'privacy' && (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              )}
+              {card.icon === 'library' && (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                  <polyline points="2 17 12 22 22 17" />
+                  <polyline points="2 12 12 17 22 12" />
+                </svg>
+              )}
+            </div>
+            <h3 class="mb-2.5 text-xl font-bold leading-snug text-slate-900 dark:text-slate-50">
+              {card.title}
+            </h3>
+            <p class="mb-5 flex-grow text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+              {card.description}
+            </p>
+            <a
+              href={card.targetAnchor}
+              class="inline-flex items-center self-start text-sm font-semibold text-apple-blue no-underline transition hover:translate-x-0.5 hover:text-apple-blue-hover dark:text-sky-400 dark:hover:text-sky-300"
+            >
+              {card.linkLabel}
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

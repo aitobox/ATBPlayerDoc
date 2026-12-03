@@ -1,0 +1,136 @@
+---
+import { SITE } from '../data/site';
+import type { LandingCopy } from '../i18n/types';
+
+interface Props {
+  copy: LandingCopy['pricing'];
+}
+
+const { copy } = Astro.props;
+---
+
+<section
+  id="pricing"
+  class="theme-section scroll-mt-16 border-t border-slate-200 bg-slate-50 py-20 dark:border-slate-800 dark:bg-slate-900"
+>
+  <div class="mx-auto max-w-[1200px] px-6">
+    <h2
+      class="mx-auto mb-4 max-w-3xl text-center text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-4xl"
+    >
+      {copy.title}
+    </h2>
+    <p class="mx-auto mb-10 max-w-2xl text-center text-base text-slate-600 dark:text-slate-300 sm:text-lg">
+      {copy.subtitle}
+    </p>
+
+    <div class="mx-auto mb-16 max-w-xl">
+      <div
+        class="rounded-3xl border border-apple-blue/25 bg-white p-8 shadow-2xl shadow-slate-900/10 dark:border-sky-400/25 dark:bg-slate-800/90 dark:shadow-black/50 sm:p-10"
+      >
+        <div class="mb-3 flex justify-center">
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full bg-sky-100 px-3.5 py-1 text-xs font-semibold text-apple-blue dark:bg-sky-950/80 dark:text-sky-300"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"
+              ></path>
+            </svg>
+            <span>{copy.badge}</span>
+          </span>
+        </div>
+
+        <h3 class="mb-4 text-center text-2xl font-bold text-slate-900 dark:text-slate-50">
+          {copy.tierTitle}
+        </h3>
+
+        <div class="mb-7 border-b border-slate-200 pb-6 text-center dark:border-white/10">
+          <div class="text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            {SITE.priceDisplay}
+          </div>
+          <div class="mt-2 text-sm font-medium text-slate-500 dark:text-slate-400">
+            {copy.priceSub}
+          </div>
+        </div>
+
+        <ul class="mb-8 space-y-3.5">
+          {
+            copy.features.map((feature) => (
+              <li class="flex items-start gap-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-[15px]">
+                <svg
+                  class="mt-0.5 h-5 w-5 shrink-0 text-apple-blue dark:text-sky-400"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                </svg>
+                <span>{feature}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <a
+          href={SITE.appStoreUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex w-full items-center justify-center gap-2 rounded-full bg-apple-blue px-6 py-3.5 text-base font-semibold text-white no-underline shadow-sm transition hover:bg-apple-blue-hover"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.32c.64-.78 1.08-1.85.96-2.92-.93.04-2.06.62-2.73 1.4-.59.69-1.11 1.78-.97 2.84 1.05.08 2.1-.54 2.74-1.32z"
+            ></path>
+          </svg>
+          <span>{copy.cta}</span>
+        </a>
+
+        <div
+          class="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-slate-500 dark:text-slate-400"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"
+            ></path>
+          </svg>
+          <span>{copy.guarantee}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        copy.specs.map((spec) => (
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 dark:border-white/10 dark:bg-slate-800/70">
+            <h3 class="mb-2 text-lg font-bold text-slate-900 dark:text-slate-50">{spec.title}</h3>
+            <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              {spec.description}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

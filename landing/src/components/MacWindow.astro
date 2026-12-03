@@ -1,0 +1,54 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  imgId?: string;
+  priority?: 'high' | 'lazy';
+  zoomHint: string;
+}
+
+const { src, alt, imgId, priority = 'lazy', zoomHint } = Astro.props;
+const isHero = priority === 'high';
+---
+
+<div
+  class="mac-window mx-auto overflow-hidden rounded-xl border border-slate-900/10 bg-white shadow-2xl shadow-slate-900/15 dark:border-white/10 dark:bg-slate-800 dark:shadow-black/50"
+>
+  <div
+    class="flex h-9 items-center justify-between border-b border-slate-200 bg-slate-100/90 px-4 dark:border-white/10 dark:bg-slate-700/80"
+  >
+    <div class="flex items-center gap-2" aria-hidden="true">
+      <span class="h-3 w-3 rounded-full bg-[#ff5f56]"></span>
+      <span class="h-3 w-3 rounded-full bg-[#ffbd2e]"></span>
+      <span class="h-3 w-3 rounded-full bg-[#27c93f]"></span>
+    </div>
+    <span class="text-[11px] font-medium text-slate-400 dark:text-slate-400">{zoomHint}</span>
+  </div>
+  <button
+    type="button"
+    class="gallery-trigger block w-full cursor-zoom-in border-0 bg-transparent p-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-apple-blue"
+    aria-label={`${zoomHint}: ${alt}`}
+  >
+    {
+      isHero ? (
+        <img
+          id={imgId}
+          src={src}
+          alt={alt}
+          fetchpriority="high"
+          decoding="async"
+          class="gallery-img block h-auto w-full transition-opacity duration-200"
+        />
+      ) : (
+        <img
+          id={imgId}
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          class="gallery-img block h-auto w-full transition-opacity duration-200"
+        />
+      )
+    }
+  </button>
+</div>

@@ -1,0 +1,37 @@
+---
+import { SITE, type LocaleCode } from '../data/site';
+import type { LandingCopy } from '../i18n/types';
+
+interface Props {
+  lang: LocaleCode;
+  copy: LandingCopy['footer'];
+}
+
+const { lang, copy } = Astro.props;
+const privacyUrl = `/guide/${lang}/privacy_policy/`;
+---
+
+<footer class="border-t border-white/10 bg-slate-950 py-10 text-center text-sm text-slate-400">
+  <div class="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-6 sm:flex-row">
+    <p class="m-0 text-sm text-slate-400">{copy.copyright}</p>
+    <div class="flex flex-wrap items-center justify-center gap-5">
+      <a href={privacyUrl} class="text-slate-300 no-underline transition hover:text-white hover:underline">
+        {copy.privacyPolicy}
+      </a>
+      <a
+        href={SITE.forumUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-slate-300 no-underline transition hover:text-white hover:underline"
+      >
+        {copy.communityForum}
+      </a>
+      <a
+        href={`mailto:${SITE.contactEmail}`}
+        class="text-slate-300 no-underline transition hover:text-white hover:underline"
+      >
+        {copy.contact}
+      </a>
+    </div>
+  </div>
+</footer>

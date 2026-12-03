@@ -1,0 +1,14 @@
+---
+import { LOCALE_CODES, type LocaleCode } from '../../data/site';
+import LandingPage from '../../components/LandingPage.astro';
+
+export function getStaticPaths() {
+  return LOCALE_CODES.map((lang) => ({
+    params: { lang },
+  }));
+}
+
+const { lang } = Astro.params as { lang: LocaleCode };
+---
+
+<LandingPage lang={lang} />

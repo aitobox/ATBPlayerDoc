@@ -1,0 +1,34 @@
+---
+import { LOCALE_CODES, SITE, getLocaleMeta, type LocaleCode } from '../../../data/site';
+import { getCopy } from '../../../i18n';
+
+export function getStaticPaths() {
+  return LOCALE_CODES.map((lang) => ({
+    params: { lang },
+  }));
+}
+
+const { lang } = Astro.params as { lang: LocaleCode };
+const localeMeta = getLocaleMeta(lang);
+const copy = getCopy(lang);
+const targetPath = `/guide/${lang}/privacy_policy/`;
+const canonicalUrl = `${SITE.domain}${targetPath}`;
+---
+
+<!doctype html>
+<html lang={localeMeta.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{copy.privacyRedirect.title}</title>
+    <meta http-equiv="refresh" content={`0; url=${targetPath}`} />
+    <link rel="canonical" href={canonicalUrl} />
+    <script is:inline define:vars={{ targetPath }}>
+      window.location.replace(targetPath + window.location.search + window.location.hash);
+    </script>
+  </head>
+  <body>
+    <p>{copy.privacyRedirect.message}</p>
+    <p><a href={targetPath}>{copy.privacyRedirect.linkLabel}</a></p>
+  </body>
+</html>
