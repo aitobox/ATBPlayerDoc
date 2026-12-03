@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
+import yaml
 from bs4 import BeautifulSoup
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -208,3 +209,37 @@ def test_zh_built_site_and_bilingual_switcher_parity():
     # Both EN and ZH built HTML must cross-link cleanly with zero broken language switcher targets
     _assert_lang_site_html("zh", "/zh/privacy_policy/", skip_other_lang_links=False)
     _assert_lang_site_html("en", "/en/privacy_policy/", skip_other_lang_links=False)
+
+
+def test_legacy_docs_guide_removed():
+    assert not (REPO_ROOT / "docs/guide").exists(), "Legacy docs/guide directory must be removed"
+
+
+def test_github_pages_deploy_workflow():
+    wf_path = REPO_ROOT / ".github/workflows/deploy.yml"
+    assert wf_path.is_file(), "Missing .github/workflows/deploy.yml"
+    data = yaml.safe_load(wf_path.read_text(encoding="utf-8"))
+
+    # Note: PyYAML parses unquoted 'on:' as boolean True
+    triggers = data.get("on", data.get(True))
+    assert "push" in triggers
+    assert "main" in triggers["push"]["branches"]
+    assert "workflow_dispatch" in triggers
+
+    raw = wf_path.read_text(encoding="utf-8")
+    assert "actions/configure-pages" in raw
+    assert "actions/upload-pages-artifact" in raw
+    assert "actions/deploy-pages" in raw
+    assert "requirements.txt" in raw
+    assert "./test.sh -b" in raw or ("zensical.en.toml" in raw and "zensical.zh.toml" in raw)
+    assert "path: site" in raw
+
+
+def test_pages_site_artifact_completeness():
+    assert (SITE_DIR / "index.html").is_file(), "Missing site/index.html root redirector"
+    assert (SITE_DIR / "CNAME").is_file(), "Missing site/CNAME"
+    assert (SITE_DIR / "CNAME").read_text(encoding="utf-8").strip() == "player.aitobox.com"
+    assert (SITE_DIR / ".nojekyll").is_file(), "Missing site/.nojekyll"
+    assert (SITE_DIR / "en/index.html").is_file()
+    assert (SITE_DIR / "zh/index.html").is_file()
+    assert "ATBPlayer" in (SITE_DIR / "index.html").read_text(encoding="utf-8")
