@@ -155,3 +155,56 @@ def test_en_markdown_lists_md032():
 
 def test_en_built_site_html_links_images_and_chrome():
     _assert_lang_site_html("en", "/en/privacy_policy/", skip_other_lang_links=True)
+
+
+def test_zh_and_en_source_parity():
+    en_dir = REPO_ROOT / "docs/en"
+    zh_dir = REPO_ROOT / "docs/zh"
+    en_mds = sorted(p.name for p in en_dir.glob("*.md"))
+    zh_mds = sorted(p.name for p in zh_dir.glob("*.md"))
+    assert zh_mds == en_mds == sorted(EXPECTED_MD_FILES)
+
+    en_imgs = sorted(p.name for p in (en_dir / "images").glob("*.png"))
+    zh_imgs = sorted(p.name for p in (zh_dir / "images").glob("*.png"))
+    assert zh_imgs == en_imgs == sorted(EXPECTED_IMAGES)
+
+
+def test_zh_no_legacy_or_atbcmder_content():
+    zh_dir = REPO_ROOT / "docs/zh"
+    forbidden_terms = [
+        "yt-dlp",
+        "cookies.txt",
+        "x86_64",
+        "SOCKS5",
+        "React Native",
+        "ATBCmder",
+        "cmder@aitobox.com",
+        "Samba",
+        "FTP",
+        "WebDAV",
+    ]
+    for md_name in EXPECTED_MD_FILES:
+        md_path = zh_dir / md_name
+        assert md_path.is_file(), f"Missing ZH doc: {md_path}"
+        text = md_path.read_text(encoding="utf-8")
+        for term in forbidden_terms:
+            assert term not in text, f"Forbidden legacy term '{term}' in {md_path}"
+
+
+def test_zh_markdown_lists_md032():
+    files = [REPO_ROOT / "docs/zh" / f for f in EXPECTED_MD_FILES]
+    for f in files:
+        assert f.is_file(), f"Missing ZH doc: {f}"
+    proc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts/format_markdown_lists.py"), "--check", *(str(f) for f in files)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+def test_zh_built_site_and_bilingual_switcher_parity():
+    # Both EN and ZH built HTML must cross-link cleanly with zero broken language switcher targets
+    _assert_lang_site_html("zh", "/zh/privacy_policy/", skip_other_lang_links=False)
+    _assert_lang_site_html("en", "/en/privacy_policy/", skip_other_lang_links=False)
