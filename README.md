@@ -1,0 +1,65 @@
+# ATBPlayer Documentation
+
+Official documentation repository for **ATBPlayer** — a calm, fast, local-first video player for Mac with an offline AI language studio built right in.
+
+🌐 **Live Documentation Site:** [https://player.aitobox.com](https://player.aitobox.com) ([English](https://player.aitobox.com/en/) · [简体中文](https://player.aitobox.com/zh/))  
+ **Download on the Mac App Store:** [ATBPlayer for macOS](https://apps.apple.com/app/id6840287334)
+
+![ATBPlayer playing a video with dual-language subtitles and floating cinema controls](docs/en/images/hero-cinema-player.png)
+
+---
+
+## About ATBPlayer
+
+Built natively for **macOS 15.0 (Sequoia) or later** on **Apple Silicon (M1 / M2 / M3 / M4)** Macs:
+
+- **Effortless Local Playback** — Instant playback for `MP4`, `M4V`, `MOV`, `WebM`, audio files (`MP3`, `M4A`, `AAC`, `WAV`, `FLAC`), and classic Flash (`.swf`) animations with save support; automatic local preparation for `MKV`, `AVI`, `FLV`, and `WMV` via **Open File** (`⌘O`).
+- **Native macOS Experience** — Floating auto-hiding cinema controls, natural trackpad gestures, Picture-in-Picture, multi-audio track switching, and 5 real-time audio EQ presets.
+- **Offline AI Subtitles & Language Studio** — Generate subtitles 100% offline with bundled/downloadable Whisper models, pair them with Apple On-Device Translation, click any word for instant dictionary lookup and pronunciation, search the live synced transcript, and loop sentences with one-hand shortcuts.
+- **Organized & Portable** — Automatic watch progress, smart resume, favorites, continuous playlists, and single-file `.atbbackup` export/import.
+- **Private by Design** — Zero accounts, zero ads, and zero telemetry. Your media, watch history, and subtitles stay on your Mac.
+
+---
+
+## Documentation Structure
+
+The site is built with [Zensical](https://github.com/zensical) using the **Glacier & Ocean Tech** theme and deployed automatically to GitHub Pages via `.github/workflows/deploy.yml`.
+
+| Directory / File | Description |
+| :--- | :--- |
+| [`docs/en/`](docs/en/index.md) | Canonical English user guide (Overview, Chapters 1–6, Privacy Policy, and screenshots) |
+| [`docs/zh/`](docs/zh/index.md) | 1:1 Simplified Chinese user guide mirrored from `docs/en/` |
+| [`zensical.en.toml`](zensical.en.toml) / [`zensical.zh.toml`](zensical.zh.toml) | Bilingual Zensical site configurations |
+| [`overrides/`](overrides/) | Custom Apple glassmorphic header, language switcher, and footer overrides |
+| [`root_index.html`](root_index.html) | Automatic browser locale redirector (`/` → `/en/` or `/zh/`) |
+| [`test.sh`](test.sh) | Local lint, static build, and preview server helper |
+| [`tests/`](tests/) | Automated `pytest` verification for routing, built HTML, links, assets, and EN/ZH parity |
+
+---
+
+## Local Build & Preview
+
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Check Markdown list formatting (MD032)
+./test.sh -l
+
+# 3. Build both EN & ZH static sites into site/ and start local preview server
+./test.sh
+
+# Build static files only (no server)
+./test.sh -b
+
+# Run automated verification suite
+pytest -v
+```
+
+---
+
+## Support & Community
+
+- **Email:** [aitobox@outlook.com](mailto:aitobox@outlook.com)
+- **Community Forum:** [GitHub Discussions](https://github.com/aitobox/ATBPlayerDoc/discussions)
+- **Privacy Policy:** [English](https://player.aitobox.com/en/privacy_policy/) · [简体中文](https://player.aitobox.com/zh/privacy_policy/)
