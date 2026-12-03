@@ -84,6 +84,6 @@
 遇到未解决的问题或想提出功能建议？欢迎随时告诉我们：
 
 - **电子邮件**：[aitobox@outlook.com](mailto:aitobox@outlook.com)
-- **社区论坛**：[ATBPlayer 社区讨论区](https://github.com/aitobox/ATBPlayerDoc/discussions)
+- **社区论坛**：[ATBPlayer 社区论坛（r/AIToBox）](https://www.reddit.com/r/AIToBox/)
 - **Mac App Store**：[在 Mac App Store 查看 ATBPlayer](https://apps.apple.com/app/id6840287334)
 - **隐私政策**：[阅读完整隐私政策](privacy_policy.md)

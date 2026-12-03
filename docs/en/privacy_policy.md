@@ -28,4 +28,4 @@ This policy is provided to clarify our data practices in accordance with the App
 
 ## Contact Us
 
-If you have any questions or concerns about this Privacy Policy or how your data is handled, please contact us at [aitobox@outlook.com](mailto:aitobox@outlook.com) or reach out on our [Community Forum](https://github.com/aitobox/ATBPlayerDoc/discussions).
+If you have any questions or concerns about this Privacy Policy or how your data is handled, please contact us at [aitobox@outlook.com](mailto:aitobox@outlook.com) or reach out on our [Community Forum](https://www.reddit.com/r/AIToBox/).

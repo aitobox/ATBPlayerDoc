@@ -61,5 +61,5 @@ pytest -v
 ## Support & Community
 
 - **Email:** [aitobox@outlook.com](mailto:aitobox@outlook.com)
-- **Community Forum:** [GitHub Discussions](https://github.com/aitobox/ATBPlayerDoc/discussions)
+- **Community Forum:** [r/AIToBox on Reddit](https://www.reddit.com/r/AIToBox/)
 - **Privacy Policy:** [English](https://player.aitobox.com/en/privacy_policy/) · [简体中文](https://player.aitobox.com/zh/privacy_policy/)

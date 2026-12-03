@@ -45,5 +45,5 @@
 有任何疑问、建议或发现问题？欢迎随时联系我们：
 
 - **电子邮件**：[aitobox@outlook.com](mailto:aitobox@outlook.com)
-- **社区论坛**：[ATBPlayer 社区讨论区](https://github.com/aitobox/ATBPlayerDoc/discussions)
+- **社区论坛**：[ATBPlayer 社区论坛（r/AIToBox）](https://www.reddit.com/r/AIToBox/)
 - **隐私政策**：[查看隐私政策](privacy_policy.md)

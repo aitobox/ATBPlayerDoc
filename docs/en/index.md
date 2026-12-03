@@ -45,5 +45,5 @@ Ready to dive in? Start with **[Chapter 1: Watch Your First Video in 30 Seconds 
 Have a question, idea, or bug to share?
 
 - **Email**: [aitobox@outlook.com](mailto:aitobox@outlook.com)
-- **Community**: [ATBPlayer Community Forum](https://github.com/aitobox/ATBPlayerDoc/discussions)
+- **Community**: [ATBPlayer Community Forum (r/AIToBox)](https://www.reddit.com/r/AIToBox/)
 - **Privacy**: [Privacy Policy](privacy_policy.md)

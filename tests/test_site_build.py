@@ -94,8 +94,9 @@ def _assert_lang_site_html(lang: str, footer_privacy_href: str, skip_other_lang_
         header_hrefs = [a.get("href", "") for a in header.find_all("a", href=True)]
         assert "https://apps.apple.com/app/id6840287334" in header_hrefs
         assert "mailto:aitobox@outlook.com" in header_hrefs
-        assert "https://github.com/aitobox/ATBPlayerDoc/discussions" in header_hrefs
-        assert "https://github.com/aitobox/ATBPlayerDoc" in header_hrefs
+        assert "https://www.reddit.com/r/AIToBox/" in header_hrefs
+        assert not any("github.com/aitobox/ATBPlayerDoc" in h for h in header_hrefs)
+        assert "github.com/aitobox/ATBPlayerDoc" not in content
         assert any(h.startswith("/en/") for h in header_hrefs)
         assert any(h.startswith("/zh/") for h in header_hrefs)
 

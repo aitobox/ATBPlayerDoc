@@ -84,6 +84,6 @@ Yes! Open **Settings → Data** and click **Export Backup…** to save a `.atbba
 Still stuck or want to suggest a feature? We'd love to hear from you:
 
 - **Email**: [aitobox@outlook.com](mailto:aitobox@outlook.com)
-- **Community Forum**: [ATBPlayer Discussions](https://github.com/aitobox/ATBPlayerDoc/discussions)
+- **Community Forum**: [ATBPlayer Community Forum (r/AIToBox)](https://www.reddit.com/r/AIToBox/)
 - **Mac App Store**: [ATBPlayer on the Mac App Store](https://apps.apple.com/app/id6840287334)
 - **Privacy Policy**: [Read our Privacy Policy](privacy_policy.md)

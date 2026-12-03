@@ -170,9 +170,11 @@ def test_zensical_configs_mirrored_and_clean():
         assert cfg["copyright"] == "Copyright © 2026 ATBPlayer"
         assert "navigation.footer" in cfg["theme"]["features"]
         assert "javascripts/language-detector.js" not in cfg["extra_javascript"]
+        assert not cfg.get("repo_url")
+        assert not cfg.get("repo_name")
         assert cfg["extra"]["app_store_url"] == "https://apps.apple.com/app/id6840287334"
         assert cfg["extra"]["contact_email"] == "aitobox@outlook.com"
-        assert cfg["extra"]["forum_url"] == "https://github.com/aitobox/ATBPlayerDoc/discussions"
+        assert cfg["extra"]["forum_url"] == "https://www.reddit.com/r/AIToBox/"
         assert "product_hunt_embed" not in cfg["extra"]
         assert [fl["url"] for fl in cfg["extra"]["footer_links"]] == [footer_url]
         nav_slugs = [list(item.values())[0] for item in cfg["nav"]]

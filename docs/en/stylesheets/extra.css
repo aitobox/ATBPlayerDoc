@@ -730,25 +730,61 @@ kbd {
   color: var(--md-default-fg-color--light);
 }
 
+.md-footer__inner {
+  padding: 0.25rem 0.2rem 0.1rem;
+}
+
+.md-footer__link {
+  margin-top: 0.3rem;
+  margin-bottom: 0.2rem;
+  align-items: center;
+}
+
+.md-footer__title {
+  margin-bottom: 0;
+  padding: 0 0.6rem;
+}
+
 .md-footer-meta {
   background-color: transparent !important;
 }
 
+.md-footer-meta__inner {
+  padding: 0.1rem 0.2rem 0.45rem;
+}
+
 .md-copyright {
-  font-size: 0.825rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+  font-size: 0.78rem;
   color: var(--md-default-fg-color--light);
+  padding: 0.2rem 0;
+}
+
+.md-copyright__highlight {
+  color: var(--md-default-fg-color--light);
+  line-height: 1.4;
 }
 
 .atb-footer-custom-links {
-  margin-top: 0.5rem;
-  display: flex;
+  margin-top: 0;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.85rem;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.md-copyright__highlight + .atb-footer-custom-links::before {
+  content: "·";
+  color: var(--md-default-fg-color--lighter);
 }
 
 .atb-footer-custom-links a {
   color: var(--md-default-fg-color--light);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
   text-decoration: none;
   transition: color 0.15s ease;
 }

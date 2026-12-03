@@ -2,8 +2,6 @@
 site_name        = "ATBPlayer"
 site_url         = "https://player.aitobox.com/en/"
 site_description = "Your calm, fast, local-first video player for Mac — with an offline AI language studio built right in."
-repo_url         = "https://github.com/aitobox/ATBPlayerDoc"
-repo_name        = "aitobox/ATBPlayerDoc"
 copyright        = "Copyright © 2026 ATBPlayer"
 docs_dir         = "docs/en"
 site_dir         = "site/en"
@@ -57,7 +55,7 @@ alternate = [
 ]
 app_store_url = "https://apps.apple.com/app/id6840287334"
 contact_email = "aitobox@outlook.com"
-forum_url = "https://github.com/aitobox/ATBPlayerDoc/discussions"
+forum_url = "https://www.reddit.com/r/AIToBox/"
 footer_links = [
   { text = "Privacy Policy", url = "/en/privacy_policy/" },
 ]

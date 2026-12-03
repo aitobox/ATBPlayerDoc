@@ -28,4 +28,4 @@ ATBPlayer 仅在你主动触发以下可选功能时才会发起网络请求：
 
 ## 联系我们
 
-如果你对本隐私政策或数据处理方式有任何疑问，请通过电子邮件 [aitobox@outlook.com](mailto:aitobox@outlook.com) 联系我们，或前往 [社区讨论区](https://github.com/aitobox/ATBPlayerDoc/discussions) 与我们交流。
+如果你对本隐私政策或数据处理方式有任何疑问，请通过电子邮件 [aitobox@outlook.com](mailto:aitobox@outlook.com) 联系我们，或前往 [社区论坛（r/AIToBox）](https://www.reddit.com/r/AIToBox/) 与我们交流。
