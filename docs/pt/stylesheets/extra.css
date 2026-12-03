@@ -120,6 +120,7 @@ body {
   font-family: var(--atb-font-sans);
   background-color: var(--atb-page-bg);
   position: relative;
+  isolation: isolate;
   min-height: 100vh;
 }
 
@@ -133,17 +134,15 @@ body::before {
   height: 380px;
   background: radial-gradient(ellipse 90% 50% at 50% -10%, rgba(186, 230, 253, 0.4) 0%, rgba(224, 242, 254, 0.12) 50%, transparent 100%);
   pointer-events: none;
-  z-index: 0;
+  z-index: -1;
 }
 
 [data-md-color-scheme="slate"] body::before {
   background: radial-gradient(ellipse 90% 50% at 50% -10%, rgba(14, 165, 233, 0.18) 0%, rgba(15, 23, 42, 0.2) 60%, transparent 100%);
 }
 
-.md-main {
-  position: relative;
-  z-index: 1;
-}
+/* Do NOT set z-index on .md-main: it creates a stacking context that traps
+   the mobile .md-sidebar--primary drawer behind .md-overlay (z-index: 5). */
 
 /* --------------------------------------------------------------------------
    5. Apple Glassmorphic Header
@@ -157,7 +156,7 @@ body::before {
   color: var(--md-default-fg-color);
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 4;
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
@@ -813,6 +812,23 @@ kbd {
 /* --------------------------------------------------------------------------
    15. Mobile Drawer & Header Actions in Drawer
    -------------------------------------------------------------------------- */
+@media screen and (max-width: 76.234375em) {
+  /* Translucent scrim instead of opaque --md-default-bg-color--light */
+  .md-overlay {
+    background-color: rgba(15, 23, 42, 0.42);
+  }
+
+  [data-md-color-scheme="slate"] .md-overlay {
+    background-color: rgba(2, 6, 23, 0.62);
+  }
+
+  .md-sidebar--primary {
+    background-color: var(--md-default-bg-color);
+    border: 1px solid var(--md-default-fg-color--lightest);
+    z-index: 6;
+  }
+}
+
 .md-nav__source .atb-header-actions {
   padding: 0.75rem 1rem;
   display: flex;

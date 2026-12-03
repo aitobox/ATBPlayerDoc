@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -315,6 +316,15 @@ def test_no_atbcmder_in_shipped_js_and_css_all_langs():
             text = asset.read_text(encoding="utf-8")
             assert "ATBCmder" not in text, f"ATBCmder leftover in {asset}"
             assert "cmder.aitobox.com" not in text, f"cmder.aitobox.com leftover in {asset}"
+
+        extra_css = (SITE_DIR / "guide" / lang / "stylesheets/extra.css").read_text(encoding="utf-8")
+        # Guard against mobile drawer stacking context regression (.md-main trapping drawer under .md-overlay)
+        assert ".md-main {" not in extra_css, f"Stacking-context regression on .md-main in {lang} extra.css"
+        header_block = re.search(r"\.md-header\s*\{[^}]*\}", extra_css)
+        assert header_block is not None and "z-index: 4;" in header_block.group(0), (
+            f"Header z-index regression in {lang} extra.css"
+        )
+        assert "z-index: 6;" in extra_css, f"Missing mobile .md-sidebar--primary z-index in {lang} extra.css"
 
 
 def test_zh_media_library_import_does_not_say_favorites():
