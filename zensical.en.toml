@@ -1,0 +1,88 @@
+[project]
+site_name        = "ATBPlayer"
+site_url         = "https://player.aitobox.com/en/"
+site_description = "Your calm, fast, local-first video player for Mac — with an offline AI language studio built right in."
+repo_url         = "https://github.com/aitobox/ATBPlayerDoc"
+repo_name        = "aitobox/ATBPlayerDoc"
+copyright        = "Copyright © 2026 ATBPlayer"
+docs_dir         = "docs/en"
+site_dir         = "site/en"
+
+extra_javascript = [
+  "javascripts/ascii-diagram.js",
+  "vendor/katex/katex.min.js",
+  "vendor/katex/contrib/auto-render.min.js",
+  "vendor/katex/contrib/copy-tex.min.js",
+  "vendor/katex/contrib/mhchem.min.js",
+  "javascripts/katex.js"
+]
+extra_css = [
+  "vendor/katex/katex.min.css",
+  "stylesheets/extra.css"
+]
+
+nav = [
+  { "Home" = "index.md" },
+  { "1. Getting Started" = "01-getting-started.md" },
+  { "2. Playback, Gestures & Sound" = "02-playback-and-controls.md" },
+  { "3. AI Subtitles & Language Studio" = "03-ai-subtitles-and-learning.md" },
+  { "4. Media Library & Playlists" = "04-library-and-playlists.md" },
+  { "5. Settings, AI Models & Backups" = "05-settings-and-backup.md" },
+  { "6. Shortcuts & FAQ" = "06-shortcuts-and-faq.md" },
+  { "Privacy Policy" = "privacy_policy.md" }
+]
+
+[project.theme]
+name        = "material"
+custom_dir  = "overrides"
+language    = "en"
+palette     = [
+  { scheme = "default", primary = "light-blue", accent = "cyan", media = "(prefers-color-scheme: light)" },
+  { scheme = "slate", primary = "light-blue", accent = "cyan", media = "(prefers-color-scheme: dark)" }
+]
+font        = { text = "Inter", code = "JetBrains Mono" }
+features    = [
+  "navigation.top",
+  "navigation.footer",
+  "search.highlight",
+  "content.code.copy"
+]
+
+[project.extra]
+multilingual = true
+# Language switcher options
+alternate = [
+  { name = "English", link = "/en/", lang = "en" },
+  { name = "简体中文", link = "/zh/", lang = "zh" }
+]
+app_store_url = "https://apps.apple.com/app/id6840287334"
+contact_email = "aitobox@outlook.com"
+forum_url = "https://github.com/aitobox/ATBPlayerDoc/discussions"
+footer_links = [
+  { text = "Privacy Policy", url = "/en/privacy_policy/" },
+]
+
+[project.markdown_extensions]
+admonition = {}
+gfm_admonition = {}
+abbr = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc = { permalink = true }
+"pymdownx.arithmatex" = { generic = true }
+"pymdownx.betterem" = {}
+"pymdownx.caret" = {}
+"pymdownx.details" = {}
+"pymdownx.emoji" = { emoji_generator = "zensical.extensions.emoji.to_svg", emoji_index = "zensical.extensions.emoji.twemoji" }
+"pymdownx.highlight" = { anchor_linenums = true, line_spans = "__span", pygments_lang_class = true }
+"pymdownx.inlinehilite" = {}
+"pymdownx.keys" = {}
+"pymdownx.magiclink" = {}
+"pymdownx.mark" = {}
+"pymdownx.smartsymbols" = {}
+"pymdownx.superfences" = { custom_fences = [{ name = "mermaid", class = "mermaid" }] }
+"pymdownx.tabbed" = { alternate_style = true, combine_header_slug = true }
+"pymdownx.tasklist" = { custom_checkbox = true }
+"pymdownx.tilde" = {}
